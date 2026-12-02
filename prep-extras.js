@@ -743,7 +743,7 @@
     if (pendingChapter) { var id = pendingChapter; pendingChapter = null; _ppHome(); ppOpenChapter(id); return; }
     _ppHome();
   };
-  function openChapter(id, sid, name) { pendingChapter = id; ppEnter(sid || '', name || ''); }
+  function openChapter(id, sid, name) { pendingChapter = id; hideCalc(); ppEnter(sid || '', name || ''); }
   window.ltRenderHome = function () {
     LT.mode = null;
     $('lt-content').innerHTML =
@@ -757,14 +757,17 @@
       '<div class="lt-student-item" onclick="ltGoTo(\'history\')"><span>📋 היסטוריית מבחנים</span><span class="arrow">‹</span></div>' +
       '</div>';
   };
-  var _ltStart = window.ltStartForStudent;
-  window.ltStartForStudent = function (sid) {
-    if (LT.mode !== 'summary') return _ltStart(sid);
+  window.ofx.ltPick = function () {
+    ltGoTo('pickStudent');
+    var items = document.querySelectorAll('#lt-student-list .lt-student-item');
+    for (var i = 0; i < items.length; i++) items[i].setAttribute('onclick', items[i].getAttribute('onclick').replace('ltStartForStudent(', 'ofx.ltSum('));
+    var lbl = document.getElementById('lt-student-search');
+    if (lbl) lbl.placeholder = '🔍 מבחן סיכום: חיפוש תלמיד...';
+  };
+  window.ofx.ltSum = function (sid) {
     var s = allStudents.find(function (x) { return x.id === sid; });
-    LT.mode = null;
     openChapter('ch-summary', sid, s ? adminName(s) : 'תלמיד');
   };
-  window.ofx.ltPick = function () { LT.mode = 'summary'; ltGoTo('pickStudent'); };
   window.ofx.ltPractice = function () { openChapter('ch-practice', '', 'תרגול'); };
 
   /* ---------- registration ---------- */
