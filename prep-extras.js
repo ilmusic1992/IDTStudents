@@ -88,7 +88,28 @@
     '.ofx-log div{padding:3px 0;border-bottom:1px solid var(--gray-100)}',
     '.ofx-wave{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}',
     '.ofx-wave button{border:none;border-radius:10px;padding:11px 4px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;color:#fff}',
-    '.ofx-wave .b{background:#16a34a}.ofx-wave .s{background:#dc2626}'
+    '.ofx-wave .b{background:#16a34a}.ofx-wave .s{background:#dc2626}',
+    '.ofx-chart{background:#0b1220}',
+    '.ofx-lad{border:1px solid var(--gray-200);border-radius:12px;overflow:hidden;margin:8px 0;font-size:12px;direction:ltr;background:#0b1220;color:#e2e8f0}',
+    '.ofx-lad .lh{display:grid;grid-template-columns:1fr 70px 1fr;padding:5px 8px;font-size:10.5px;font-weight:800;color:#64748b;text-align:center;border-bottom:1px solid #1b2538}',
+    '.ofx-lad .lr{display:grid;grid-template-columns:1fr 70px 1fr;border-bottom:1px solid #131c2e;align-items:stretch;min-height:23px}',
+    '.ofx-lad .lr.tap{cursor:pointer}.ofx-lad .lr.tap:hover{background:#16213a}',
+    '.ofx-lad .c{position:relative;display:flex;align-items:center;padding:0 7px;font-weight:700;font-size:11.5px}',
+    '.ofx-lad .c i{position:absolute;top:3px;bottom:3px;border-radius:2px;opacity:.55}',
+    '.ofx-lad .c.b{justify-content:flex-end}.ofx-lad .c.b i{right:0;background:#26a69a}',
+    '.ofx-lad .c.a{justify-content:flex-start}.ofx-lad .c.a i{left:0;background:#ef5350}',
+    '.ofx-lad .c b{position:relative;z-index:1}',
+    '.ofx-lad .c u{text-decoration:none;color:#fff;background:#2563eb;border-radius:4px;padding:0 4px;font-size:10px;margin:0 2px}',
+    '.ofx-lad .pc{display:flex;align-items:center;justify-content:center;font-family:monospace;font-weight:800;background:#111b2e;color:#cbd5e1}',
+    '.ofx-lad .pc.last{background:#facc15;color:#111}',
+    '.ofx-lad .cur .c em{font-style:normal;font-size:10px;color:#facc15;font-weight:800}',
+    '.ofx-lad .lr.hit{background:#3b3512}.ofx-lad .lr.ok{background:#12351f}.ofx-lad .lr.no{background:#3a1717}',
+    '.ofx-tape{direction:ltr;background:#0b1220;border-radius:10px;padding:6px 10px;margin-bottom:8px;font-family:monospace;font-size:11.5px;font-weight:700}',
+    '.ofx-tape>div{display:grid;grid-template-columns:70px 1fr 90px;padding:2px 0;color:#94a3b8}',
+    '.ofx-tape .th{font-size:10px;color:#475569;border-bottom:1px solid #1b2538;margin-bottom:2px}',
+    '.ofx-tape .b span:nth-child(2){color:#26a69a}.ofx-tape .s span:nth-child(2){color:#ef5350}',
+    '.ofx-tape .me{background:#1e3a8a;border-radius:4px;color:#fff;padding:2px 4px}',
+    '.ofx-tape>div span:last-child{text-align:right}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'ofx-style'; st.textContent = css; document.head.appendChild(st);
 
@@ -283,7 +304,8 @@
   window.ofx = { sxBegin: sxBegin, sxPick: sxPick, sxPrev: sxPrev };
 
   /* ============================================================
-     ב. תרגול פקודות ותנועת מחיר
+     ב. תרגול פקודות ותנועת מחיר (גרסה ריאליסטית)
+        נרות + נפח, סולם מחירים (DOM), סרט עסקאות (Time & Sales)
         1) איזו פקודה מתאימה?  2) מי פוגש את מי?  3) מעבדה חופשית
      ============================================================ */
   var TYPES = [
@@ -293,69 +315,121 @@
   function typeName(t) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i][0] === t) return TYPES[i][1]; return t; }
   function isMarket(t) { return t === 'buyMarket' || t === 'sellMarket'; }
   function isBuy(t) { return t.indexOf('buy') === 0; }
+  function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function q25(x) { return Math.round(x * 4) / 4; }
+  function f2(x) { return Number(x).toFixed(2); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function clock(sec) { sec = 34200 + sec; return pad2(Math.floor(sec / 3600) % 24) + ':' + pad2(Math.floor(sec / 60) % 60) + ':' + pad2(sec % 60); }
 
-  /* גרף SVG */
-  function chartSvg(path, o) {
-    var W = 320, H = 176, pl = 30, pr = 10, pt = 10, pb = 12, N = o.N || 32;
-    var off = Math.max(0, path.length - N);
-    function X(i) { return pl + (W - pl - pr) * (i - off) / (N - 1); }
-    function Y(p) { return pt + (H - pt - pb) * (1 - (p - o.lo) / (o.hi - o.lo)); }
-    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" direction="ltr">';
-    for (var g = Math.ceil(o.lo); g <= o.hi; g++) {
-      s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(g) + '" y2="' + Y(g) + '" stroke="#1e293b" stroke-width="1"/>' +
-        '<text x="' + (pl - 5) + '" y="' + (Y(g) + 3.5) + '" fill="#64748b" font-size="9.5" text-anchor="end" font-family="monospace">' + g + '</text>';
-    }
-    (o.lines || []).forEach(function (l) {
-      var y = Y(l.p), col = l.col || '#facc15';
-      s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="' + col + '" stroke-width="1.6" stroke-dasharray="5 4"/>' +
-        '<text x="' + (W - pr - 3) + '" y="' + (y - 4) + '" fill="' + col + '" font-size="10" font-weight="700" text-anchor="end" font-family="sans-serif">' + l.label + '</text>';
-    });
-    if (path.length > 1) {
-      var pts = [];
-      for (var i = off; i < path.length; i++) pts.push(X(i).toFixed(1) + ',' + Y(path[i]).toFixed(1));
-      s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linejoin="round"/>';
-    }
-    (o.marks || []).forEach(function (m) {
-      if (m.i < off) return;
-      s += '<circle cx="' + X(m.i) + '" cy="' + Y(m.p) + '" r="6" fill="' + (m.col || '#22c55e') + '" stroke="#fff" stroke-width="1.5"/>' +
-        '<text x="' + X(m.i) + '" y="' + (Y(m.p) - 10) + '" fill="#fff" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif">' + m.txt + '</text>';
-    });
-    var li = path.length - 1;
-    s += '<circle cx="' + X(li) + '" cy="' + Y(path[li]) + '" r="3.5" fill="#4ade80"/>';
-    return s + '</svg>';
-  }
-  function wp(points, n) { /* מסלול מנקודות ציון: [[אינדקס, מחיר], ...] */
-    var out = [];
+  /* ---- מסלול מחיר עם רעש ריאליסטי (טיקים של 0.25) ---- */
+  function makePath(points, seed) {
+    var n = 72, r = rng(seed), out = [], j = 0;
+    var P = points.map(function (p) { return [p[0] * 2, p[1]]; });
     for (var i = 0; i < n; i++) {
-      var k = 0; while (k < points.length - 2 && i > points[k + 1][0]) k++;
-      var a = points[k], b = points[k + 1], t = (i - a[0]) / (b[0] - a[0]); t = Math.max(0, Math.min(1, t));
-      out.push(Math.round((a[1] + (b[1] - a[1]) * t) * 4) / 4);
+      var k = 0; while (k < P.length - 2 && i > P[k + 1][0]) k++;
+      var a = P[k], b = P[k + 1], t = (i - a[0]) / (b[0] - a[0]); t = Math.max(0, Math.min(1, t));
+      var base = a[1] + (b[1] - a[1]) * t;
+      j = 0.55 * j + (r() - 0.5) * 0.9;
+      var onW = P.some(function (p) { return p[0] === i; });
+      out.push(q25(base + (onW ? 0 : j * 0.6)));
     }
+    out[0] = P[0][1];
     return out;
   }
+  function tickVol(prev, cur, i) { return Math.round(9 + Math.abs(cur - prev) * 55 + (i * 37) % 13); }
+  /* טיקים -> נרות (g טיקים בנר). open = סגירת הנר הקודם */
+  function toCandles(ticks, g, prevClose) {
+    var cs = [], pc = prevClose;
+    for (var i = 0; i < ticks.length; i += g) {
+      var sl = ticks.slice(i, i + g), o = pc !== undefined ? pc : sl[0], h = o, l = o, v = 0;
+      sl.forEach(function (p, k) { h = Math.max(h, p); l = Math.min(l, p); v += tickVol(k ? sl[k - 1] : o, p, i + k); });
+      cs.push({ o: o, h: h, l: l, c: sl[sl.length - 1], v: v }); pc = sl[sl.length - 1];
+    }
+    return cs;
+  }
+  /* היסטוריה לפני הפעולה: הליכה אקראית שמסתיימת בדיוק במחיר הנוכחי */
+  function history(seed, n, endPx) {
+    var r = rng(seed), px = endPx - 1.5 + (r() - 0.5) * 2, ticks = [], total = n * 3;
+    for (var i = 0; i < total; i++) {
+      var pull = (endPx - px) * (0.04 + 0.5 * Math.pow(i / total, 3));
+      px = q25(px + pull + (r() - 0.5) * 0.9); ticks.push(px);
+    }
+    ticks[total - 1] = endPx;
+    return toCandles(ticks, 3, ticks[0]);
+  }
 
-  /* ספר פקודות (תצוגה) */
+  /* ---- גרף נרות + נפח ---- */
+  function candleSvg(cs, o) {
+    var W = 330, H = 206, pl = 6, pr = 50, pt = 8, pvH = 32, pb = 6, ph = H - pt - pvH - pb - 6, N = o.N || 26;
+    var off = Math.max(0, cs.length - N), cw = (W - pl - pr) / N;
+    var lo = o.lo, hi = o.hi;
+    function X(i) { return pl + cw * (i - off) + cw / 2; }
+    function Y(p) { return pt + ph * (1 - (p - lo) / (hi - lo)); }
+    var vmax = 1; cs.slice(off).forEach(function (c) { vmax = Math.max(vmax, c.v); });
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" direction="ltr">';
+    for (var g = Math.ceil(lo); g <= hi; g++) {
+      s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(g).toFixed(1) + '" y2="' + Y(g).toFixed(1) + '" stroke="#1b2538" stroke-width="1"/>' +
+        '<text x="' + (W - pr + 5) + '" y="' + (Y(g) + 3.5).toFixed(1) + '" fill="#5b6b82" font-size="9.5" font-family="monospace">' + f2(g) + '</text>';
+    }
+    for (var i = off; i < cs.length; i++) {
+      var c = cs[i], up = c.c >= c.o, col = up ? '#26a69a' : '#ef5350', x = X(i), bw = Math.max(3, cw * 0.62);
+      var yo = Y(c.o), yc = Y(c.c), top = Math.min(yo, yc), bh = Math.max(1.5, Math.abs(yo - yc));
+      s += '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + Y(c.h).toFixed(1) + '" y2="' + Y(c.l).toFixed(1) + '" stroke="' + col + '" stroke-width="1"/>' +
+        '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" fill="' + col + '"/>';
+      var vh = Math.max(1.5, c.v / vmax * pvH);
+      s += '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + (H - pb - vh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + vh.toFixed(1) + '" fill="' + col + '" opacity=".45"/>';
+    }
+    (o.lines || []).forEach(function (l) {
+      var y = Y(l.p), col = l.col || '#facc15', txt = l.label;
+      s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + col + '" stroke-width="1.3" stroke-dasharray="5 4"/>' +
+        '<rect x="' + (W - pr - 98) + '" y="' + (y - 15).toFixed(1) + '" width="96" height="13" rx="3" fill="' + col + '" opacity=".16"/>' +
+        '<text x="' + (W - pr - 4) + '" y="' + (y - 5.5).toFixed(1) + '" fill="' + col + '" font-size="10" font-weight="800" text-anchor="end" font-family="sans-serif">' + txt + '</text>';
+    });
+    (o.marks || []).forEach(function (m) {
+      if (m.c < off) return;
+      var x = X(m.c), y = Y(m.p), up = m.dir !== 'down', ty = up ? y + 12 : y - 12;
+      s += '<path d="M' + x.toFixed(1) + ' ' + (up ? y + 2 : y - 2) + ' l-5 ' + (up ? 8 : -8) + ' h10 z" fill="' + (m.col || '#22c55e') + '" stroke="#fff" stroke-width="1"/>' +
+        '<text x="' + x.toFixed(1) + '" y="' + (up ? y + 28 : y - 20) + '" fill="#fff" font-size="9.5" font-weight="800" text-anchor="middle" font-family="sans-serif">' + m.txt + '</text>';
+    });
+    var last = cs[cs.length - 1], lp = last.c, lc = last.c >= last.o ? '#26a69a' : '#ef5350';
+    s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(lp).toFixed(1) + '" y2="' + Y(lp).toFixed(1) + '" stroke="' + lc + '" stroke-width=".8" stroke-dasharray="2 3"/>' +
+      '<rect x="' + (W - pr + 1) + '" y="' + (Y(lp) - 7).toFixed(1) + '" width="46" height="14" rx="3" fill="' + lc + '"/>' +
+      '<text x="' + (W - pr + 24) + '" y="' + (Y(lp) + 3.5).toFixed(1) + '" fill="#fff" font-size="10" font-weight="800" text-anchor="middle" font-family="monospace">' + f2(lp) + '</text>';
+    return s + '</svg>';
+  }
+  function tapeHtml(items) {
+    var h = '<div class="ofx-tape"><div class="th"><span>זמן</span><span>מחיר</span><span>כמות</span></div>';
+    items.slice(0, 6).forEach(function (t) {
+      h += '<div class="' + t.s + '"><span>' + t.t + '</span><span>' + f2(t.p) + '</span><span>' + (t.s === 'me' ? 'אתה · ' : '') + t.n + '</span></div>';
+    });
+    if (!items.length) h += '<div class="e"><span></span><span>ממתין לעסקאות...</span><span></span></div>';
+    return h + '</div>';
+  }
+
+  /* ---- סולם מחירים (DOM): Bid | מחיר | Ask ---- */
   function domHtml(levels, o) {
     o = o || {};
     var ps = Object.keys(levels).map(Number).sort(function (a, b) { return b - a; });
-    var mx = 1; ps.forEach(function (p) { mx = Math.max(mx, levels[p].ask + levels[p].bid); });
-    var h = '<div class="ofx-dom">';
-    var curDone = false;
+    var mx = 1; ps.forEach(function (p) { mx = Math.max(mx, levels[p].ask, levels[p].bid); });
+    var h = '<div class="ofx-lad"><div class="lh"><span>Bid · קונים</span><span>מחיר</span><span>Ask · מוכרים</span></div>', lastDone = false;
+    function lastRow() { return '<div class="lr cur"><span class="c"></span><span class="pc last">' + f2(o.last) + '</span><span class="c"><em>מחיר אחרון</em></span></div>'; }
     ps.forEach(function (p) {
-      var L = levels[p], sz = L.ask + L.bid; if (!sz) return;
-      var side = L.ask ? 'ask' : 'bid';
-      if (!curDone && side === 'bid') { h += '<div class="ofx-cur">מחיר נוכחי ' + o.last + '</div>'; curDone = true; }
-      var cls = 'ofx-dr ' + side + (o.tap ? ' tap' : '') + ((o.hit || []).indexOf(p) >= 0 ? ' hit' : '') + (o.mark && o.mark[p] ? ' ' + o.mark[p] : '');
-      h += '<div class="' + cls + '"' + (o.tap ? ' onclick="ofx.tap(' + p + ')"' : '') + '><span class="p">' + p + '</span><span class="q">' + sz + '</span><span class="b"><i style="width:' + Math.max(6, sz / mx * 100) + '%"></i></span>' +
-        (L.me ? '<span class="tg">שלך ' + L.me + '</span>' : '') + '</div>';
+      var L = levels[p]; if (!L.ask && !L.bid) return;
+      if (!lastDone && p < o.last) { h += lastRow(); lastDone = true; }
+      var isLast = p === o.last; if (isLast) lastDone = true;
+      var cls = 'lr' + (o.tap ? ' tap' : '') + ((o.hit || []).indexOf(p) >= 0 ? ' hit' : '') + (o.mark && o.mark[p] ? ' ' + o.mark[p] : '');
+      var bidC = L.bid ? '<span class="c b"><i style="width:' + Math.max(8, L.bid / mx * 100) + '%"></i><b>' + (L.me && L.bid ? '<u>שלך ' + L.me + '</u> ' : '') + L.bid + '</b></span>' : '<span class="c"></span>';
+      var askC = L.ask ? '<span class="c a"><i style="width:' + Math.max(8, L.ask / mx * 100) + '%"></i><b>' + L.ask + (L.me && L.ask ? ' <u>שלך ' + L.me + '</u>' : '') + '</b></span>' : '<span class="c"></span>';
+      h += '<div class="' + cls + '"' + (o.tap ? ' onclick="ofx.tap(' + p + ')"' : '') + '>' + bidC + '<span class="pc' + (isLast ? ' last' : '') + '">' + f2(p) + '</span>' + askC + '</div>';
     });
-    if (!curDone) h += '<div class="ofx-cur">מחיר נוכחי ' + o.last + '</div>';
+    if (!lastDone) h += lastRow();
     return h + '</div>';
   }
+  var ASK_SZ = [30, 40, 57, 73, 91, 118], BID_SZ = [34, 48, 63, 79, 102, 126];
   function baseLevels() {
-    var L = {}, sz = [30, 40, 50, 60, 80, 100];
-    [101, 102, 103, 104, 105, 106].forEach(function (p, i) { L[p] = { ask: sz[i], bid: 0 }; });
-    [99, 98, 97, 96, 95, 94].forEach(function (p, i) { L[p] = { ask: 0, bid: sz[i] }; });
+    var L = {};
+    [101, 102, 103, 104, 105, 106].forEach(function (p, i) { L[p] = { ask: ASK_SZ[i], bid: 0 }; });
+    [99, 98, 97, 96, 95, 94].forEach(function (p, i) { L[p] = { ask: 0, bid: BID_SZ[i] }; });
     return L;
   }
 
@@ -366,9 +440,9 @@
     root().innerHTML =
       '<div class="ofx-h">תרגול פקודות ותנועת מחיר</div>' +
       '<div class="ofx-p">שלוש תחנות קצרות. מתחילים ממשימות קלות: איזו פקודה מתאימה למה, ומי פוגש את מי בספר, ומסיימים במעבדה שבה אתה משחק עם השוק ורואה את הגרף זז.</div>' +
-      '<div class="ofx-card ofx-menu" onclick="ofx.go(\'m\')"><div><div class="t">1 · איזו פקודה מתאימה?</div><div class="s">8 משימות מקלות לקשות. בוחרים סוג פקודה ומחיר, ורואים על הגרף מה קורה.</div></div><span class="ar">‹</span></div>' +
-      '<div class="ofx-card ofx-menu" onclick="ofx.go(\'w\')"><div><div class="t">2 · מי פוגש את מי?</div><div class="s">6 שאלות קצרות על הספר: מי הצד האגרסיבי, מי הפסיבי, ומה קורה למחיר.</div></div><span class="ar">‹</span></div>' +
-      '<div class="ofx-card ofx-menu" onclick="ofx.go(\'l\')"><div><div class="t">3 · מעבדה חופשית</div><div class="s">מניחים פקודות, שולחים גלי קנייה ומכירה, ורואים איך הגרף והספר מגיבים.</div></div><span class="ar">‹</span></div>';
+      '<div class="ofx-card ofx-menu" onclick="ofx.go(\'m\')"><div><div class="t">1 · איזו פקודה מתאימה?</div><div class="s">8 משימות מקלות לקשות. בוחרים סוג פקודה ומחיר, ורואים על גרף נרות מה קורה.</div></div><span class="ar">‹</span></div>' +
+      '<div class="ofx-card ofx-menu" onclick="ofx.go(\'w\')"><div><div class="t">2 · מי פוגש את מי?</div><div class="s">6 שאלות קצרות על סולם המחירים: מי הצד האגרסיבי, מי הפסיבי, ומה קורה למחיר.</div></div><span class="ar">‹</span></div>' +
+      '<div class="ofx-card ofx-menu" onclick="ofx.go(\'l\')"><div><div class="t">3 · מעבדה חופשית</div><div class="s">מניחים פקודות, שולחים גלי קנייה ומכירה, ורואים נרות, סרט עסקאות וסולם מחירים מגיבים.</div></div><span class="ar">‹</span></div>';
   }
   function prTabs(cur) {
     return '<div class="ofx-tabs">' + [['m', '1 · פקודות'], ['w', '2 · מי פוגש'], ['l', '3 · מעבדה']].map(function (t) {
@@ -378,28 +452,31 @@
   function go(t) { stopTimer(); PR.tab = t; if (t === 'm') mStart(); else if (t === 'w') wStart(); else if (t === 'l') lStart(); else prMenu(); $('pp-content').scrollTop = 0; }
 
   /* ============ 1) משימות: איזו פקודה מתאימה ============ */
-  var ASK = 101, BID = 99, LAST = 100, LO = 94, HI = 107, NPT = 36;
+  var ASK = 101, BID = 99, LAST = 100, LO = 93.5, HI = 107.5;
   var MS = [
-    { goal: 'אתה רוצה להיכנס ל-Long <b>עכשיו, מיד</b>. מה שולחים?', type: 'buyMarket', pts: [[0, 100], [12, 101], [35, 104]], pick: false },
-    { goal: 'אתה ב-Long ורוצה <b>לצאת מיד</b> מהעסקה. מה שולחים?', type: 'sellMarket', pts: [[0, 100], [12, 99], [35, 96]], pick: false },
-    { goal: 'המחיר 100. אתה רוצה <b>לקנות זול יותר</b>, רק אם המחיר ירד ל-97.', type: 'buyLimit', price: 97, pts: [[0, 100], [14, 96.5], [22, 97.5], [35, 102]], pick: true },
-    { goal: 'המחיר 100. אתה רוצה <b>למכור ביוקר</b>, רק אם המחיר יעלה ל-104.', type: 'sellLimit', price: 104, pts: [[0, 100], [14, 104.5], [24, 103], [35, 100]], pick: true },
-    { goal: 'אתה רוצה לקנות <b>רק אם המחיר פורץ למעלה</b> ומראה כוח: כניסה ב-103.', type: 'buyStop', price: 103, pts: [[0, 100], [10, 101], [18, 103.5], [35, 106]], pick: true },
-    { goal: 'קנית ב-100. <b>הגנה:</b> אם המחיר יורד ל-98, אתה יוצא.', type: 'sellStop', price: 98, pts: [[0, 100], [10, 99], [18, 97.5], [35, 95]], pick: true },
-    { goal: 'קנית ב-100 ויש לך <b>יעד רווח של 5 נקודות</b>. איזו פקודה ובאיזה מחיר?', type: 'sellLimit', price: 105, pts: [[0, 100], [16, 105.5], [26, 103], [35, 101]], pick: true },
-    { goal: 'מכרת Short ב-100. <b>הגנה:</b> אם המחיר עולה ב-2 נקודות אתה יוצא. איזו פקודה ובאיזה מחיר?', type: 'buyStop', price: 102, pts: [[0, 100], [12, 101], [20, 102.5], [35, 105]], pick: true }
+    { goal: 'אתה רוצה להיכנס ל-Long <b>עכשיו, מיד</b>. מה שולחים?', type: 'buyMarket', pts: [[0, 100], [12, 101], [35, 104]] },
+    { goal: 'אתה ב-Long ורוצה <b>לצאת מיד</b> מהעסקה. מה שולחים?', type: 'sellMarket', pts: [[0, 100], [12, 99], [35, 96]] },
+    { goal: 'המחיר 100. אתה רוצה <b>לקנות זול יותר</b>, רק אם המחיר ירד ל-97.', type: 'buyLimit', price: 97, pts: [[0, 100], [14, 96.5], [22, 97.5], [35, 102]] },
+    { goal: 'המחיר 100. אתה רוצה <b>למכור ביוקר</b>, רק אם המחיר יעלה ל-104.', type: 'sellLimit', price: 104, pts: [[0, 100], [14, 104.5], [24, 103], [35, 100]] },
+    { goal: 'אתה רוצה לקנות <b>רק אם המחיר פורץ למעלה</b> ומראה כוח: כניסה ב-103.', type: 'buyStop', price: 103, pts: [[0, 100], [10, 101], [18, 103.5], [35, 106]] },
+    { goal: 'קנית ב-100. <b>הגנה:</b> אם המחיר יורד ל-98, אתה יוצא.', type: 'sellStop', price: 98, pts: [[0, 100], [10, 99], [18, 97.5], [35, 95]] },
+    { goal: 'קנית ב-100 ויש לך <b>יעד רווח של 5 נקודות</b>. איזו פקודה ובאיזה מחיר?', type: 'sellLimit', price: 105, pts: [[0, 100], [16, 105.5], [26, 103], [35, 101]] },
+    { goal: 'מכרת Short ב-100. <b>הגנה:</b> אם המחיר עולה ב-2 נקודות אתה יוצא. איזו פקודה ובאיזה מחיר?', type: 'buyStop', price: 102, pts: [[0, 100], [12, 101], [20, 102.5], [35, 105]] }
   ];
   var M = { i: 0, tries: 0, type: null, price: null, stars: [], busy: false };
 
   function mStart() { M.i = 0; M.stars = []; mLoad(); }
+  function mChart(cs, lines, marks) { return candleSvg(cs, { lo: LO, hi: HI, N: 26, lines: lines || [], marks: marks || [] }); }
   function mLoad() {
     var m = MS[M.i]; M.tries = 0; M.type = null; M.price = null; M.busy = false;
-    var dots = ''; MS.forEach(function (_, k) { dots += '<span class="pp-dot' + (k < M.i ? ' filled' : k === M.i ? ' filled' : '') + '" style="' + (k === M.i ? 'transform:scale(1.4)' : '') + '"></span>'; });
+    var dots = ''; MS.forEach(function (_, k) { dots += '<span class="pp-dot' + (k <= M.i ? ' filled' : '') + '" style="' + (k === M.i ? 'transform:scale(1.4)' : '') + '"></span>'; });
+    M.pre = history(100 + M.i, 14, LAST);
     root().innerHTML = prTabs('m') +
       '<div style="display:flex;gap:4px;justify-content:center;margin-bottom:10px">' + dots + '</div>' +
       '<div class="ofx-goal"><small>משימה ' + (M.i + 1) + ' מתוך ' + MS.length + '</small>' + m.goal + '</div>' +
-      '<div class="ofx-chart" id="ofx-chart">' + chartSvg([LAST], { lo: LO, hi: HI, N: NPT }) + '</div>' +
-      '<div class="ofx-cap" id="ofx-cap">מחיר נוכחי 100. קונה אגרסיבי יפגוש מוכר ב-' + ASK + ', מוכר אגרסיבי יפגוש קונה ב-' + BID + '.</div>' +
+      '<div class="ofx-chart" id="ofx-chart">' + mChart(M.pre) + '</div>' +
+      '<div class="ofx-cap" id="ofx-cap">מחיר נוכחי ' + f2(LAST) + '. קונה אגרסיבי יפגוש מוכר ב-' + f2(ASK) + ', מוכר אגרסיבי יפגוש קונה ב-' + f2(BID) + '.</div>' +
+      '<div id="ofx-tape">' + tapeHtml([]) + '</div>' +
       '<div class="ofx-lbl">סוג פקודה</div><div class="ofx-types" id="ofx-types"></div>' +
       '<div id="ofx-pbox"></div>' +
       '<button class="ofx-btn" id="ofx-send" disabled onclick="ofx.mSend()">שלח פקודה</button>' +
@@ -407,13 +484,13 @@
     mDraw();
   }
   function mDraw() {
-    var m = MS[M.i], h = '';
+    var h = '';
     TYPES.forEach(function (t) { h += '<button class="' + t[2] + (M.type === t[0] ? ' on' : '') + '" ' + (M.busy ? 'disabled ' : '') + 'onclick="ofx.mType(\'' + t[0] + '\')">' + t[1] + '</button>'; });
     $('ofx-types').innerHTML = h;
     var pb = '';
     if (M.type && !isMarket(M.type)) {
       pb = '<div class="ofx-lbl">מחיר הפקודה</div><div class="ofx-prices">';
-      for (var p = 95; p <= 106; p++) pb += '<button class="' + (M.price === p ? 'on' : '') + (p === LAST ? ' cur' : '') + '" ' + (M.busy ? 'disabled ' : '') + 'onclick="ofx.mPrice(' + p + ')">' + p + '</button>';
+      for (var p = 95; p <= 106; p++) pb += '<button class="' + (M.price === p ? 'on' : '') + (p === LAST ? ' cur' : '') + '" ' + (M.busy ? 'disabled ' : '') + 'onclick="ofx.mPrice(' + p + ')">' + f2(p) + '</button>';
       pb += '</div>';
     }
     $('ofx-pbox').innerHTML = pb;
@@ -425,24 +502,23 @@
   /* מה הפקודה עושה בנקודת ההתחלה (מחיר 100, Ask 101, Bid 99) */
   function orderInfo(t, p) {
     switch (t) {
-      case 'buyMarket': return { ok: true, fillNow: true, role: 'אגרסיבי', text: 'קונה <b>מיד</b> מול המוכר הפסיבי שיושב ב-Best Ask (' + ASK + '). לוקח נזילות.' };
-      case 'sellMarket': return { ok: true, fillNow: true, role: 'אגרסיבי', text: 'מוכר <b>מיד</b> מול הקונה הפסיבי שיושב ב-Best Bid (' + BID + '). לוקח נזילות.' };
+      case 'buyMarket': return { ok: true, fillNow: true, role: 'אגרסיבי', text: 'קונה <b>מיד</b> מול המוכר הפסיבי שיושב ב-Best Ask (' + f2(ASK) + '). לוקח נזילות.' };
+      case 'sellMarket': return { ok: true, fillNow: true, role: 'אגרסיבי', text: 'מוכר <b>מיד</b> מול הקונה הפסיבי שיושב ב-Best Bid (' + f2(BID) + '). לוקח נזילות.' };
       case 'buyLimit':
-        if (p >= ASK) return { ok: false, fillNow: true, text: 'Buy Limit ב-' + p + ' נמצא <b>במחיר השוק או מעליו</b>, ולכן יתבצע מיד כמו Market. כדי לקנות זול יותר, Limit לקנייה צריך להיות <b>מתחת</b> למחיר.' };
-        return { ok: true, role: 'פסיבי', text: 'מצטרף לצד ה-Bid ב-' + p + ' וממתין. יתבצע רק כשמוכר אגרסיבי ירד עד אליו.' };
+        if (p >= ASK) return { ok: false, fillNow: true, text: 'Buy Limit ב-' + f2(p) + ' נמצא <b>במחיר השוק או מעליו</b>, ולכן יתבצע מיד כמו Market. כדי לקנות זול יותר, Limit לקנייה צריך להיות <b>מתחת</b> למחיר.' };
+        return { ok: true, role: 'פסיבי', text: 'מצטרף לצד ה-Bid ב-' + f2(p) + ' וממתין. יתבצע רק כשמוכר אגרסיבי ירד עד אליו.' };
       case 'sellLimit':
-        if (p <= BID) return { ok: false, fillNow: true, text: 'Sell Limit ב-' + p + ' נמצא <b>במחיר השוק או מתחתיו</b>, ולכן יתבצע מיד כמו Market. כדי למכור ביוקר, Limit למכירה צריך להיות <b>מעל</b> המחיר.' };
-        return { ok: true, role: 'פסיבי', text: 'מצטרף לצד ה-Ask ב-' + p + ' וממתין. יתבצע רק כשקונה אגרסיבי יעלה עד אליו.' };
+        if (p <= BID) return { ok: false, fillNow: true, text: 'Sell Limit ב-' + f2(p) + ' נמצא <b>במחיר השוק או מתחתיו</b>, ולכן יתבצע מיד כמו Market. כדי למכור ביוקר, Limit למכירה צריך להיות <b>מעל</b> המחיר.' };
+        return { ok: true, role: 'פסיבי', text: 'מצטרף לצד ה-Ask ב-' + f2(p) + ' וממתין. יתבצע רק כשקונה אגרסיבי יעלה עד אליו.' };
       case 'buyStop':
-        if (p <= LAST) return { ok: false, fillNow: true, text: 'Buy Stop ב-' + p + ' נמצא <b>מתחת למחיר</b> (או בו), ולכן הוא לא עושה מה שסטופ אמור לעשות. Stop לקנייה צריך להיות <b>מעל</b> המחיר.' };
-        return { ok: true, role: 'ממתין לטריגר', text: 'לא יושב בספר. כשהמחיר יעלה ויגיע ל-' + p + ', הוא <b>הופך ל-Buy Market</b> (קונה אגרסיבי).' };
+        if (p <= LAST) return { ok: false, fillNow: true, text: 'Buy Stop ב-' + f2(p) + ' נמצא <b>מתחת למחיר</b> (או בו), ולכן הוא לא עושה מה שסטופ אמור לעשות. Stop לקנייה צריך להיות <b>מעל</b> המחיר.' };
+        return { ok: true, role: 'ממתין לטריגר', text: 'לא יושב בספר. כשהמחיר יעלה ויגיע ל-' + f2(p) + ', הוא <b>הופך ל-Buy Market</b> (קונה אגרסיבי).' };
       case 'sellStop':
-        if (p >= LAST) return { ok: false, fillNow: true, text: 'Sell Stop ב-' + p + ' נמצא <b>מעל המחיר</b> (או בו), ולכן הוא לא עושה מה שסטופ אמור לעשות. Stop למכירה צריך להיות <b>מתחת</b> למחיר.' };
-        return { ok: true, role: 'ממתין לטריגר', text: 'לא יושב בספר. כשהמחיר ירד ויגיע ל-' + p + ', הוא <b>הופך ל-Sell Market</b> (מוכר אגרסיבי).' };
+        if (p >= LAST) return { ok: false, fillNow: true, text: 'Sell Stop ב-' + f2(p) + ' נמצא <b>מעל המחיר</b> (או בו), ולכן הוא לא עושה מה שסטופ אמור לעשות. Stop למכירה צריך להיות <b>מתחת</b> למחיר.' };
+        return { ok: true, role: 'ממתין לטריגר', text: 'לא יושב בספר. כשהמחיר ירד ויגיע ל-' + f2(p) + ', הוא <b>הופך ל-Sell Market</b> (מוכר אגרסיבי).' };
     }
     return { ok: false, text: '' };
   }
-  /* מתי הפקודה מתמלאת לאורך המסלול */
   function simFill(t, p, path) {
     var info = orderInfo(t, p);
     if (isMarket(t) || info.fillNow) return { i: 0, px: isBuy(t) ? ASK : BID };
@@ -454,12 +530,12 @@
   }
   function meetText(t, p, px) {
     switch (t) {
-      case 'buyMarket': return 'קנית ב-' + px + ': קונה אגרסיבי (אתה) פגש מוכר פסיבי שחיכה ב-Ask.';
-      case 'sellMarket': return 'מכרת ב-' + px + ': מוכר אגרסיבי (אתה) פגש קונה פסיבי שחיכה ב-Bid.';
-      case 'buyLimit': return 'ישבת פסיבי ב-' + px + '. מוכר אגרסיבי ירד אל המחיר שלך ופגש אותך.';
-      case 'sellLimit': return 'ישבת פסיבי ב-' + px + '. קונה אגרסיבי עלה אל המחיר שלך ופגש אותך.';
-      case 'buyStop': return 'המחיר נגע ב-' + px + ': הסטופ התעורר והפך ל-Buy Market. קונה אגרסיבי פגש מוכר פסיבי.';
-      case 'sellStop': return 'המחיר נגע ב-' + px + ': הסטופ התעורר והפך ל-Sell Market. מוכר אגרסיבי פגש קונה פסיבי.';
+      case 'buyMarket': return 'קנית ב-' + f2(px) + ': קונה אגרסיבי (אתה) פגש מוכר פסיבי שחיכה ב-Ask.';
+      case 'sellMarket': return 'מכרת ב-' + f2(px) + ': מוכר אגרסיבי (אתה) פגש קונה פסיבי שחיכה ב-Bid.';
+      case 'buyLimit': return 'ישבת פסיבי ב-' + f2(px) + '. מוכר אגרסיבי ירד אל המחיר שלך ופגש אותך.';
+      case 'sellLimit': return 'ישבת פסיבי ב-' + f2(px) + '. קונה אגרסיבי עלה אל המחיר שלך ופגש אותך.';
+      case 'buyStop': return 'המחיר נגע ב-' + f2(px) + ': הסטופ התעורר והפך ל-Buy Market. קונה אגרסיבי פגש מוכר פסיבי.';
+      case 'sellStop': return 'המחיר נגע ב-' + f2(px) + ': הסטופ התעורר והפך ל-Sell Market. מוכר אגרסיבי פגש קונה פסיבי.';
     }
     return '';
   }
@@ -467,30 +543,42 @@
     if (M.busy || !M.type) return;
     var m = MS[M.i], t = M.type, p = isMarket(t) ? null : M.price;
     M.busy = true; M.tries++; mDraw(); $('ofx-fb').innerHTML = '';
-    var path = wp(m.pts, NPT), fill = simFill(t, p, path), info = orderInfo(t, p);
-    var lines = [], k = 0, marks = [], cap = $('ofx-cap');
-    if (p !== null && !info.fillNow) lines.push({ p: p, label: typeName(t) + ' ' + p, col: isBuy(t) ? '#4ade80' : '#f87171' });
-    cap.innerHTML = info.ok || info.fillNow ? esc('הפקודה נשלחה...') : '';
-    var shown = [path[0]];
-    function draw() { $('ofx-chart').innerHTML = chartSvg(shown, { lo: LO, hi: HI, N: NPT, lines: lines, marks: marks }); }
-    draw();
-    if (fill && fill.i === 0) { marks.push({ i: 0, p: fill.px, txt: 'מילוי', col: isBuy(t) ? '#22c55e' : '#ef4444' }); draw(); cap.innerHTML = (isMarket(t) ? meetText(t, p, fill.px) : 'הפקודה לא הגיונית במחיר הזה, ולכן התבצעה מיד כמו Market ב-' + fill.px + '.'); }
+    var path = makePath(m.pts, 500 + M.i * 7), fill = simFill(t, p, path), info = orderInfo(t, p);
+    var k = 0, cap = $('ofx-cap'), r = rng(900 + M.i), tape = [];
+    var buyCol = '#22c55e', sellCol = '#ef4444', mcol = isBuy(t) ? buyCol : sellCol;
+    cap.innerHTML = 'הפקודה נשלחה...';
+    function frame() {
+      var ticks = path.slice(0, k + 1), cs = M.pre.concat(toCandles(ticks, 3, LAST));
+      var filled = fill && k >= fill.i, lines = [], marks = [];
+      if (p !== null && !info.fillNow && !filled) lines.push({ p: p, label: typeName(t) + ' ' + f2(p), col: isBuy(t) ? '#4ade80' : '#f87171' });
+      if (filled) marks.push({ c: M.pre.length + Math.floor(fill.i / 3), p: fill.px, txt: (isBuy(t) ? 'קנית ' : 'מכרת ') + f2(fill.px), col: mcol, dir: isBuy(t) ? 'up' : 'down' });
+      $('ofx-chart').innerHTML = mChart(cs, lines, marks);
+      $('ofx-tape').innerHTML = tapeHtml(tape);
+    }
+    function pushTape(i) {
+      if (i === 0) return;
+      var d = path[i] - path[i - 1]; if (d === 0) return;
+      tape.unshift({ t: clock(i * 2), p: path[i], n: 1 + Math.floor(r() * 18), s: d > 0 ? 'b' : 's' });
+    }
+    function atFill() {
+      tape.unshift({ t: clock(fill.i * 2), p: fill.px, n: 1, s: 'me' });
+      cap.innerHTML = (isMarket(t) || !info.fillNow) ? meetText(t, p, fill.px) : 'הפקודה לא הגיונית במחיר הזה, ולכן התבצעה מיד כמו Market ב-' + f2(fill.px) + '.';
+    }
+    if (fill && fill.i === 0) atFill();
+    frame();
     stopTimer();
     timer = setInterval(function () {
       if (!root()) { stopTimer(); return; }
       k++;
       if (k >= path.length) { stopTimer(); mFeedback(path, fill, info, t, p); return; }
-      shown.push(path[k]);
-      if (fill && fill.i === k && k > 0) {
-        marks.push({ i: k, p: fill.px, txt: 'מילוי', col: isBuy(t) ? '#22c55e' : '#ef4444' });
-        cap.innerHTML = meetText(t, p, fill.px);
-      }
-      draw();
-    }, 130);
+      pushTape(k);
+      if (fill && fill.i === k && k > 0) atFill();
+      frame();
+    }, 65);
   }
   function mFeedback(path, fill, info, t, p) {
     var m = MS[M.i], right = t === m.type && (m.price === undefined || p === m.price), h = '';
-    var what = '<b>' + typeName(t) + (p !== null ? ' ב-' + p : '') + '</b>: ' + info.text;
+    var what = '<b>' + typeName(t) + (p !== null ? ' ב-' + f2(p) : '') + '</b>: ' + info.text;
     if (right) {
       var st = M.tries === 1 ? 3 : M.tries === 2 ? 2 : 1; M.stars[M.i] = st;
       h = '<div class="ofx-ok"><div class="ofx-stars">' + '★'.repeat(st) + '☆'.repeat(3 - st) + '</div>נכון! ' + what + '</div>';
@@ -499,7 +587,7 @@
       var out = !fill ? 'הפקודה שלך <b>לא התמלאה</b> במהלך המחיר הזה, והמטרה לא הושגה.' : 'הפקודה התמלאה, אבל <b>לא באופן שהמשימה ביקשה</b>.';
       h = '<div class="ofx-bad">לא מתאים. ' + what + '<br>' + out + '</div>';
       if (M.tries >= 3) {
-        h += '<div class="ofx-ok">התשובה: <b>' + typeName(m.type) + (m.price ? ' ב-' + m.price : '') + '</b>.<br>' + orderInfo(m.type, m.price || null).text + '</div>';
+        h += '<div class="ofx-ok">התשובה: <b>' + typeName(m.type) + (m.price ? ' ב-' + f2(m.price) : '') + '</b>.<br>' + orderInfo(m.type, m.price || null).text + '</div>';
         M.stars[M.i] = 1;
         h += '<button class="ofx-btn" onclick="ofx.mNext()">' + (M.i < MS.length - 1 ? 'משימה הבאה' : 'סיום') + '</button>';
       } else {
@@ -512,7 +600,8 @@
   }
   function mRetry() {
     M.busy = false; M.type = null; M.price = null; $('ofx-fb').innerHTML = ''; $('ofx-send').style.display = '';
-    $('ofx-chart').innerHTML = chartSvg([LAST], { lo: LO, hi: HI, N: NPT });
+    $('ofx-chart').innerHTML = mChart(M.pre);
+    $('ofx-tape').innerHTML = tapeHtml([]);
     $('ofx-cap').innerHTML = 'נסה פקודה אחרת.';
     mDraw();
   }
@@ -527,21 +616,20 @@
 
   /* ============ 2) מי פוגש את מי ============ */
   var WQ = [
-    { type: 'tap', q: 'קונה שולח <b>Buy Market</b>. עם איזו שורה בספר הוא נפגש? (לחץ על השורה)', ans: [101], why: 'קנייה בשוק פוגשת את המוכר הפסיבי הקרוב ביותר: ה-<b>Best Ask</b> ב-101. אגרסיבי פוגש פסיבי.' },
-    { type: 'tap', q: 'מוכר שולח <b>Sell Market</b>. עם איזו שורה בספר הוא נפגש? (לחץ על השורה)', ans: [99], why: 'מכירה בשוק פוגשת את הקונה הפסיבי הקרוב ביותר: ה-<b>Best Bid</b> ב-99.' },
-    { type: 'opt', q: 'מישהו הניח <b>Buy Limit ב-98</b> והוא ממתין. מי יכול לפגוש אותו?', opts: ['מוכר אגרסיבי (Sell Market) שהמחיר ירד אליו', 'קונה אגרסיבי (Buy Market)', 'עוד קונה פסיבי (Buy Limit)'], ok: 0, why: 'Limit לקנייה מחכה בצד ה-Bid. מי שמגיע אליו הוא <b>מוכר אגרסיבי</b> שמוכר בשוק וירד עד 98.' },
-    { type: 'opt', q: 'מישהו הניח <b>Sell Limit ב-103</b> והוא ממתין. מי יכול לפגוש אותו?', opts: ['קונה אגרסיבי (Buy Market) שהמחיר עלה אליו', 'מוכר אגרסיבי (Sell Market)', 'עוד מוכר פסיבי (Sell Limit)'], ok: 0, why: 'Limit למכירה מחכה בצד ה-Ask. מי שמגיע אליו הוא <b>קונה אגרסיבי</b> שעלה עד 103.' },
-    { type: 'move', q: 'קונה שולח <b>Buy Market ל-60 יחידות</b>. ב-101 יושבות רק 30, וב-102 יושבות 40. מה יקרה למחיר?', opts: ['יעלה ל-102', 'יישאר ב-101', 'ירד'], ok: 0, why: '30 יחידות סוגרות את 101 וה-30 הנותרות לוקחות מ-102. ברגע שהנזילות ברמה <b>נגמרה</b>, המחיר עובר לרמה הבאה.' },
-    { type: 'opt', q: 'יש <b>Buy Stop ב-103</b>. מה הוא כשהמחיר מגיע ל-103?', opts: ['הופך ל-Buy Market: קונה אגרסיבי', 'הופך ל-Buy Limit: קונה פסיבי', 'מתבטל'], ok: 0, why: 'Stop הוא פקודה "ישנה" שמתעוררת בטריגר ופועלת כמו <b>פקודת שוק</b>. לכן הוא אגרסיבי ופוגש מוכר פסיבי.' }
+    { type: 'tap', q: 'קונה שולח <b>Buy Market</b>. עם איזו שורה בסולם הוא נפגש? (לחץ על השורה)', ans: [101], why: 'קנייה בשוק פוגשת את המוכר הפסיבי הקרוב ביותר: ה-<b>Best Ask</b> ב-101.00. אגרסיבי פוגש פסיבי.' },
+    { type: 'tap', q: 'מוכר שולח <b>Sell Market</b>. עם איזו שורה בסולם הוא נפגש? (לחץ על השורה)', ans: [99], why: 'מכירה בשוק פוגשת את הקונה הפסיבי הקרוב ביותר: ה-<b>Best Bid</b> ב-99.00.' },
+    { type: 'opt', q: 'מישהו הניח <b>Buy Limit ב-98.00</b> והוא ממתין. מי יכול לפגוש אותו?', opts: ['מוכר אגרסיבי (Sell Market) שהמחיר ירד אליו', 'קונה אגרסיבי (Buy Market)', 'עוד קונה פסיבי (Buy Limit)'], ok: 0, why: 'Limit לקנייה מחכה בצד ה-Bid. מי שמגיע אליו הוא <b>מוכר אגרסיבי</b> שמוכר בשוק וירד עד 98.00.' },
+    { type: 'opt', q: 'מישהו הניח <b>Sell Limit ב-103.00</b> והוא ממתין. מי יכול לפגוש אותו?', opts: ['קונה אגרסיבי (Buy Market) שהמחיר עלה אליו', 'מוכר אגרסיבי (Sell Market)', 'עוד מוכר פסיבי (Sell Limit)'], ok: 0, why: 'Limit למכירה מחכה בצד ה-Ask. מי שמגיע אליו הוא <b>קונה אגרסיבי</b> שעלה עד 103.00.' },
+    { type: 'move', q: 'קונה שולח <b>Buy Market ל-60 חוזים</b>. ב-101.00 יושבים רק 30, וב-102.00 יושבים 40. מה יקרה למחיר?', opts: ['יעלה ל-102.00', 'יישאר ב-101.00', 'ירד'], ok: 0, why: '30 חוזים סוגרים את 101.00 והחוזים הנותרים לוקחים מ-102.00. ברגע שהנזילות ברמה <b>נגמרה</b>, המחיר עובר לרמה הבאה.' },
+    { type: 'opt', q: 'יש <b>Buy Stop ב-103.00</b>. מה הוא כשהמחיר מגיע ל-103.00?', opts: ['הופך ל-Buy Market: קונה אגרסיבי', 'הופך ל-Buy Limit: קונה פסיבי', 'מתבטל'], ok: 0, why: 'Stop הוא פקודה "ישנה" שמתעוררת בטריגר ופועלת כמו <b>פקודת שוק</b>. לכן הוא אגרסיבי ופוגש מוכר פסיבי.' }
   ];
   var W = { i: 0, done: false, score: 0 };
   function wStart() { W.i = 0; W.score = 0; wLoad(); }
   function wLoad() {
     var q = WQ[W.i]; W.done = false;
-    var lv = baseLevels(), h = prTabs('w') + '<div class="ofx-plabel"><span>שאלה ' + (W.i + 1) + ' / ' + WQ.length + '</span></div><div class="ofx-prog"><i style="width:' + ((W.i + 1) / WQ.length * 100) + '%"></i></div>';
+    var h = prTabs('w') + '<div class="ofx-plabel"><span>שאלה ' + (W.i + 1) + ' / ' + WQ.length + '</span></div><div class="ofx-prog"><i style="width:' + ((W.i + 1) / WQ.length * 100) + '%"></i></div>';
     h += '<div class="pp-question" style="font-size:16px">' + q.q + '</div>';
-    if (q.type === 'tap') h += '<div id="ofx-dom">' + domHtml(lv, { last: 100, tap: true }) + '</div>';
-    else h += '<div id="ofx-dom">' + domHtml(lv, { last: 100 }) + '</div>';
+    h += '<div id="ofx-dom">' + domHtml(baseLevels(), { last: 100, tap: q.type === 'tap' }) + '</div>';
     if (q.type !== 'tap') {
       h += '<div class="ofx-opts">';
       q.opts.forEach(function (o, i) { h += '<button onclick="ofx.wOpt(' + i + ')">' + esc(o) + '</button>'; });
@@ -550,7 +638,7 @@
     h += '<div id="ofx-fb"></div>';
     root().innerHTML = h;
   }
-  function wShow(ok, extraDom) {
+  function wShow(ok) {
     var q = WQ[W.i]; W.done = true; if (ok) W.score++;
     var h = '<div class="' + (ok ? 'ofx-ok' : 'ofx-bad') + '">' + (ok ? 'נכון! ' : 'לא בדיוק. ') + q.why + '</div>';
     h += '<button class="ofx-btn" onclick="ofx.wNext()">' + (W.i < WQ.length - 1 ? 'הבא' : 'סיום') + '</button>';
@@ -570,8 +658,8 @@
     for (var k = 0; k < bs.length; k++) bs[k].className = k === q.ok ? 'ok' : (k === i ? 'no' : '');
     if (q.type === 'move') {
       var lv = baseLevels();
-      $('ofx-dom').innerHTML = domHtml({ 102: { ask: 10, bid: 0 }, 103: lv[103], 104: lv[104], 99: lv[99], 98: lv[98], 97: lv[97] }, { last: 102, hit: [101, 102] }) +
-        '<div class="ofx-cap">נצרכו 30 ב-101 ו-30 ב-102. המחיר עלה ל-102.</div>';
+      $('ofx-dom').innerHTML = domHtml({ 102: { ask: 10, bid: 0 }, 103: lv[103], 104: lv[104], 105: lv[105], 99: lv[99], 98: lv[98], 97: lv[97] }, { last: 102 }) +
+        '<div class="ofx-cap">נצרכו 30 ב-101.00 ו-30 ב-102.00. המחיר עלה ל-102.00.</div>';
     }
     wShow(ok);
   }
@@ -585,45 +673,44 @@
   /* ============ 3) מעבדה חופשית ============ */
   var S = null, LQ = 10, LTYPE = null, LPRICE = null;
   function lInit() {
-    S = { last: 100, path: [100], marks: [], orders: [], log: [], nid: 1, lv: {}, hidden: [
-      { type: 'buyStop', price: 103, qty: 40, label: 'סטופים של סוחרים אחרים (Buy Stop)' },
-      { type: 'sellStop', price: 97, qty: 40, label: 'סטופים של סוחרים אחרים (Sell Stop)' }] };
-    var sz = [30, 40, 50, 60, 80, 100];
-    [101, 102, 103, 104, 105, 106].forEach(function (p, i) { S.lv[p] = { ask: [{ id: 0, n: sz[i] }], bid: [] }; });
-    [99, 98, 97, 96, 95, 94].forEach(function (p, i) { S.lv[p] = { ask: [], bid: [{ id: 0, n: sz[i] }] }; });
+    S = { last: 100, path: [100], cands: history(31, 18, 100), marks: [], orders: [], log: [], tape: [], nid: 1, vol: 0, clk: 0, lv: {}, hidden: [
+      { type: 'buyStop', price: 103, qty: 40 }, { type: 'sellStop', price: 97, qty: 40 }] };
+    [101, 102, 103, 104, 105, 106].forEach(function (p, i) { S.lv[p] = { ask: [{ id: 0, n: ASK_SZ[i] }], bid: [] }; });
+    [99, 98, 97, 96, 95, 94].forEach(function (p, i) { S.lv[p] = { ask: [], bid: [{ id: 0, n: BID_SZ[i] }] }; });
   }
   function qsum(a) { return a.reduce(function (s, x) { return s + x.n; }, 0); }
   function bestAsk() { var b = null; Object.keys(S.lv).forEach(function (k) { k = +k; if (qsum(S.lv[k].ask) > 0 && (b === null || k < b)) b = k; }); return b; }
   function bestBid() { var b = null; Object.keys(S.lv).forEach(function (k) { k = +k; if (qsum(S.lv[k].bid) > 0 && (b === null || k > b)) b = k; }); return b; }
   function lLog(t) { S.log.unshift(t); if (S.log.length > 8) S.log.pop(); }
   function ord(id) { return S.orders.filter(function (o) { return o.id === id; })[0]; }
+  function lTape(p, n, s) { S.clk += 1; S.tape.unshift({ t: clock(S.clk), p: p, n: n, s: s }); if (S.tape.length > 12) S.tape.pop(); }
   function lFill(id, n, px, how) {
     var o = ord(id); if (!o) return;
     o.filled += n; o.fills.push({ p: px, n: n });
     if (o.filled >= o.qty) o.state = 'filled';
-    S.marks.push({ i: S.path.length - 1, p: px, txt: (isBuy(o.type) ? 'קנית ' : 'מכרת ') + n, col: isBuy(o.type) ? '#22c55e' : '#ef4444' });
-    if (how === 'passive') lLog('<b>הפקודה שלך (' + typeName(o.type) + ' ' + o.price + ') נפגשה:</b> ' + (isBuy(o.type) ? 'מוכר אגרסיבי ירד אליך' : 'קונה אגרסיבי עלה אליך') + ' ו' + (isBuy(o.type) ? 'קנית' : 'מכרת') + ' ' + n + ' ב-' + px + '.');
+    S.marks.push({ c: null, p: px, txt: (isBuy(o.type) ? 'קנית ' : 'מכרת ') + n, col: isBuy(o.type) ? '#22c55e' : '#ef4444', dir: isBuy(o.type) ? 'up' : 'down' });
+    lTape(px, n, 'me');
+    if (how === 'passive') lLog('<b>הפקודה שלך (' + typeName(o.type) + ' ' + f2(o.price) + ') נפגשה:</b> ' + (isBuy(o.type) ? 'מוכר אגרסיבי ירד אליך' : 'קונה אגרסיבי עלה אליך') + ' ו' + (isBuy(o.type) ? 'קנית' : 'מכרת') + ' ' + n + ' ב-' + f2(px) + '.');
   }
-  /* צרכן אגרסיבי: side buy/sell; limitPx = לימיט שחוצה ספר (אופציונלי) */
   function aggr(side, qty, owner, limitPx, who) {
-    var rem = qty, got = 0, first = true;
+    var rem = qty, first = true;
     while (rem > 0) {
       var px = side === 'buy' ? bestAsk() : bestBid();
       if (px === null) break;
       if (limitPx != null && (side === 'buy' ? px > limitPx : px < limitPx)) break;
-      var q = S.lv[px][side === 'buy' ? 'ask' : 'bid'];
-      var took = 0;
+      var q = S.lv[px][side === 'buy' ? 'ask' : 'bid'], took = 0;
       while (rem > 0 && q.length) {
-        var e = q[0], f = Math.min(rem, e.n); e.n -= f; rem -= f; took += f; got += f;
+        var e = q[0], f = Math.min(rem, e.n); e.n -= f; rem -= f; took += f;
         if (e.n === 0) q.shift();
         if (e.id) lFill(e.id, f, px, 'passive');
         if (owner) lFill(owner, f, px, 'aggr');
       }
+      S.vol += took; if (!owner || took) lTape(px, took, side === 'buy' ? 'b' : 's');
       S.last = px; S.path.push(px);
-      if (first) { lLog((who || 'קונה אגרסיבי') + ' ' + (side === 'buy' ? 'לקח' : 'מכר') + ' ' + took + ' ב-' + px + ' מול ' + (side === 'buy' ? 'מוכרים' : 'קונים') + ' פסיביים.'); first = false; }
-      else lLog('הרמה התרוקנה, אז ' + (side === 'buy' ? 'הקנייה' : 'המכירה') + ' המשיכה ל-' + px + ' (' + took + ').');
+      if (first) { lLog(who + ' ' + (side === 'buy' ? 'לקח' : 'מכר') + ' ' + took + ' ב-' + f2(px) + ' מול ' + (side === 'buy' ? 'מוכרים' : 'קונים') + ' פסיביים.'); first = false; }
+      else lLog('הרמה התרוקנה, אז ' + (side === 'buy' ? 'הקנייה' : 'המכירה') + ' המשיכה ל-' + f2(px) + ' (' + took + ').');
     }
-    if (rem > 0 && limitPx == null) lLog('לא נשארה נזילות בצד הזה: ' + rem + ' יחידות לא בוצעו.');
+    if (rem > 0 && limitPx == null) lLog('לא נשארה נזילות בצד הזה: ' + rem + ' חוזים לא בוצעו.');
     return rem;
   }
   function lStops() {
@@ -634,51 +721,62 @@
         if (o.state !== 'working' || (o.type !== 'buyStop' && o.type !== 'sellStop')) return;
         if ((o.type === 'buyStop' && S.last >= o.price) || (o.type === 'sellStop' && S.last <= o.price)) {
           o.state = 'triggered'; again = true;
-          S.marks.push({ i: S.path.length - 1, p: S.last, txt: 'Stop!', col: '#f59e0b' });
-          lLog('<b>הסטופ שלך ב-' + o.price + ' התעורר</b> והפך ל-' + (o.type === 'buyStop' ? 'Buy' : 'Sell') + ' Market.');
+          lLog('<b>הסטופ שלך ב-' + f2(o.price) + ' התעורר</b> והפך ל-' + (o.type === 'buyStop' ? 'Buy' : 'Sell') + ' Market.');
           aggr(o.type === 'buyStop' ? 'buy' : 'sell', o.qty, o.id, null, o.type === 'buyStop' ? 'הסטופ שלך (קונה אגרסיבי)' : 'הסטופ שלך (מוכר אגרסיבי)');
-          if (o.filled >= o.qty) o.state = 'filled'; else if (o.filled > 0) o.state = 'filled';
+          o.state = 'filled';
         }
       });
       S.hidden.forEach(function (h) {
         if (h.done) return;
         if ((h.type === 'buyStop' && S.last >= h.price) || (h.type === 'sellStop' && S.last <= h.price)) {
           h.done = true; again = true;
-          S.marks.push({ i: S.path.length - 1, p: S.last, txt: 'Stops', col: '#f59e0b' });
-          lLog('<b>מקבץ סטופים של סוחרים אחרים הופעל ב-' + h.price + '</b> (' + h.qty + ' יחידות). הוא הפך לפקודת שוק ודחף את המחיר עוד.');
+          lLog('<b>מקבץ סטופים של סוחרים אחרים הופעל ב-' + f2(h.price) + '</b> (' + h.qty + ' חוזים). הוא הפך לפקודת שוק ודחף את המחיר עוד.');
           aggr(h.type === 'buyStop' ? 'buy' : 'sell', h.qty, 0, null, 'סטופים של אחרים');
         }
       });
     }
   }
+  /* עוטף פעולה: אחרי הפעולה נוצר נר חדש מהמחירים שנגעו בהם */
+  function lRun(fn) {
+    var s0 = S.path.length, v0 = S.vol, m0 = S.marks.length, open = S.last;
+    fn(); lStops();
+    if (S.path.length > s0) {
+      var px = S.path.slice(s0), h = open, l = open;
+      px.forEach(function (p) { h = Math.max(h, p); l = Math.min(l, p); });
+      S.cands.push({ o: open, h: h, l: l, c: S.last, v: Math.max(6, S.vol - v0) });
+      for (var i = m0; i < S.marks.length; i++) S.marks[i].c = S.cands.length - 1;
+    }
+    S.marks = S.marks.filter(function (m) { return m.c !== null; });
+    lDraw();
+  }
   function lPlace() {
     if (!LTYPE) return;
     var t = LTYPE, p = LPRICE, q = LQ;
     if (!isMarket(t) && p === null) return;
-    if (t === 'buyStop' && p <= S.last) { lLog('Buy Stop חייב להיות <b>מעל</b> המחיר הנוכחי (' + S.last + ').'); return lDraw(); }
-    if (t === 'sellStop' && p >= S.last) { lLog('Sell Stop חייב להיות <b>מתחת</b> למחיר הנוכחי (' + S.last + ').'); return lDraw(); }
+    if (t === 'buyStop' && p <= S.last) { lLog('Buy Stop חייב להיות <b>מעל</b> המחיר הנוכחי (' + f2(S.last) + ').'); return lDraw(); }
+    if (t === 'sellStop' && p >= S.last) { lLog('Sell Stop חייב להיות <b>מתחת</b> למחיר הנוכחי (' + f2(S.last) + ').'); return lDraw(); }
     var o = { id: S.nid++, type: t, price: isMarket(t) ? null : p, qty: q, filled: 0, fills: [], state: 'working' };
     S.orders.push(o);
-    if (t === 'buyMarket') { aggr('buy', q, o.id, null, 'אתה (קונה אגרסיבי)'); o.state = o.filled >= o.qty ? 'filled' : 'cancel'; }
-    else if (t === 'sellMarket') { aggr('sell', q, o.id, null, 'אתה (מוכר אגרסיבי)'); o.state = o.filled >= o.qty ? 'filled' : 'cancel'; }
-    else if (t === 'buyLimit' || t === 'sellLimit') {
-      var buy = t === 'buyLimit', crosses = buy ? (bestAsk() !== null && p >= bestAsk()) : (bestBid() !== null && p <= bestBid());
-      if (crosses) {
-        lLog('ה-Limit שלך ב-' + p + ' חוצה את הספר, אז הוא מתבצע מיד כמו שוק.');
-        var rem = aggr(buy ? 'buy' : 'sell', q, o.id, p, 'אתה (' + (buy ? 'קונה' : 'מוכר') + ' אגרסיבי)');
-        if (rem > 0) { S.lv[p] = S.lv[p] || { ask: [], bid: [] }; S.lv[p][buy ? 'bid' : 'ask'].push({ id: o.id, n: rem }); lLog('' + rem + ' יחידות נשארו בספר ב-' + p + '.'); }
-        else o.state = 'filled';
-      } else {
-        S.lv[p] = S.lv[p] || { ask: [], bid: [] };
-        S.lv[p][buy ? 'bid' : 'ask'].push({ id: o.id, n: q });
-        lLog('<b>' + typeName(t) + ' ב-' + p + '</b> הוצבה בספר: אתה <b>פסיבי</b>, בסוף התור. מחכים שהצד השני יגיע אליך.');
-      }
-    } else { lLog('<b>' + typeName(t) + ' ב-' + p + '</b> נשמרה מחוץ לספר. היא תתעורר כשהמחיר ייגע בה.'); }
-    lStops(); lDraw();
+    lRun(function () {
+      if (t === 'buyMarket') { aggr('buy', q, o.id, null, 'אתה (קונה אגרסיבי)'); o.state = o.filled >= o.qty ? 'filled' : 'cancel'; }
+      else if (t === 'sellMarket') { aggr('sell', q, o.id, null, 'אתה (מוכר אגרסיבי)'); o.state = o.filled >= o.qty ? 'filled' : 'cancel'; }
+      else if (t === 'buyLimit' || t === 'sellLimit') {
+        var buy = t === 'buyLimit', crosses = buy ? (bestAsk() !== null && p >= bestAsk()) : (bestBid() !== null && p <= bestBid());
+        if (crosses) {
+          lLog('ה-Limit שלך ב-' + f2(p) + ' חוצה את הספר, אז הוא מתבצע מיד כמו שוק.');
+          var rem = aggr(buy ? 'buy' : 'sell', q, o.id, p, 'אתה (' + (buy ? 'קונה' : 'מוכר') + ' אגרסיבי)');
+          if (rem > 0) { S.lv[p] = S.lv[p] || { ask: [], bid: [] }; S.lv[p][buy ? 'bid' : 'ask'].push({ id: o.id, n: rem }); lLog(rem + ' חוזים נשארו בסולם ב-' + f2(p) + '.'); }
+          else o.state = 'filled';
+        } else {
+          S.lv[p] = S.lv[p] || { ask: [], bid: [] };
+          S.lv[p][buy ? 'bid' : 'ask'].push({ id: o.id, n: q });
+          lLog('<b>' + typeName(t) + ' ב-' + f2(p) + '</b> הוצבה בסולם: אתה <b>פסיבי</b>, בסוף התור. מחכים שהצד השני יגיע אליך.');
+        }
+      } else { lLog('<b>' + typeName(t) + ' ב-' + f2(p) + '</b> נשמרה מחוץ לסולם. היא תתעורר כשהמחיר ייגע בה.'); }
+    });
   }
   function lWave(side, qty) {
-    aggr(side, qty, 0, null, side === 'buy' ? 'גל קנייה של שוק' : 'גל מכירה של שוק');
-    lStops(); lDraw();
+    lRun(function () { aggr(side, qty, 0, null, side === 'buy' ? 'גל קנייה של שוק' : 'גל מכירה של שוק'); });
   }
   function lLevels() {
     var out = {};
@@ -691,30 +789,32 @@
   }
   function lStart() { lInit(); LTYPE = null; LPRICE = null; LQ = 10; root().innerHTML = prTabs('l') + '<div id="ofx-lab"></div>'; lDraw(); }
   function lDraw() {
-    var lines = [];
-    S.orders.forEach(function (o) { if (o.state === 'working' && o.price !== null) lines.push({ p: o.price, label: typeName(o.type) + ' ' + o.price, col: isBuy(o.type) ? '#4ade80' : '#f87171' }); });
-    var lo = 92, hi = 108, h = '';
-    h += '<div class="ofx-p" style="margin-bottom:8px">הנח פקודה משלך, ואז שלח גל קנייה או מכירה של שוק ותראה מי פוגש את מי. שים לב שסטופים מופעלים בשרשרת.</div>';
-    h += '<div class="ofx-chart">' + chartSvg(S.path, { lo: lo, hi: hi, N: 40, lines: lines, marks: S.marks }) + '</div>';
+    var lines = [], lo = 1e9, hi = -1e9;
+    S.cands.slice(-26).forEach(function (c) { lo = Math.min(lo, c.l); hi = Math.max(hi, c.h); });
+    S.orders.forEach(function (o) { if (o.state === 'working' && o.price !== null) { lines.push({ p: o.price, label: typeName(o.type) + ' ' + f2(o.price), col: isBuy(o.type) ? '#4ade80' : '#f87171' }); lo = Math.min(lo, o.price); hi = Math.max(hi, o.price); } });
+    lo = Math.floor(lo - 1.5); hi = Math.ceil(hi + 1.5); if (hi - lo < 10) { var mid = (hi + lo) / 2; lo = Math.floor(mid - 5); hi = Math.ceil(mid + 5); }
+    var h = '<div class="ofx-p" style="margin-bottom:8px">הנח פקודה משלך, ואז שלח גל קנייה או מכירה של שוק ותראה מי פוגש את מי. שים לב שסטופים מופעלים בשרשרת.</div>';
+    h += '<div class="ofx-chart">' + candleSvg(S.cands, { lo: lo, hi: hi, N: 26, lines: lines, marks: S.marks }) + '</div>';
     h += '<div class="ofx-lbl">הפקודה שלך</div><div class="ofx-types">';
     TYPES.forEach(function (t) { h += '<button class="' + t[2] + (LTYPE === t[0] ? ' on' : '') + '" onclick="ofx.lType(\'' + t[0] + '\')">' + t[1] + '</button>'; });
     h += '</div>';
     if (LTYPE && !isMarket(LTYPE)) {
       h += '<div class="ofx-prices">';
-      for (var p = 94; p <= 106; p++) h += '<button class="' + (LPRICE === p ? 'on' : '') + (p === S.last ? ' cur' : '') + '" onclick="ofx.lPrice(' + p + ')">' + p + '</button>';
+      for (var p = 94; p <= 106; p++) h += '<button class="' + (LPRICE === p ? 'on' : '') + (p === S.last ? ' cur' : '') + '" onclick="ofx.lPrice(' + p + ')">' + f2(p) + '</button>';
       h += '</div>';
     }
-    h += '<div class="ofx-lbl">כמות</div><div class="ofx-prices">';
+    h += '<div class="ofx-lbl">כמות (חוזים)</div><div class="ofx-prices">';
     [5, 10, 20].forEach(function (n) { h += '<button class="' + (LQ === n ? 'on' : '') + '" onclick="ofx.lQty(' + n + ')">' + n + '</button>'; });
     h += '</div>';
     h += '<button class="ofx-btn" ' + (!LTYPE || (!isMarket(LTYPE) && LPRICE === null) ? 'disabled ' : '') + 'onclick="ofx.lPlace()">שלח פקודה</button>';
     h += '<div class="ofx-lbl">שלח גל של סוחרים אחרים</div><div class="ofx-wave"><button class="b" onclick="ofx.lWave(\'buy\',25)">קנייה אגרסיבית · 25</button><button class="s" onclick="ofx.lWave(\'sell\',25)">מכירה אגרסיבית · 25</button><button class="b" onclick="ofx.lWave(\'buy\',70)">קנייה גדולה · 70</button><button class="s" onclick="ofx.lWave(\'sell\',70)">מכירה גדולה · 70</button></div>';
-    h += '<div class="ofx-lbl">ספר הפקודות (כחול = שלך)</div>' + domHtml(lLevels(), { last: S.last });
+    h += '<div class="ofx-lbl">סולם מחירים (הכמות שלך מסומנת בכחול)</div>' + domHtml(lLevels(), { last: S.last });
+    h += '<div class="ofx-lbl">סרט עסקאות (Time &amp; Sales)</div>' + tapeHtml(S.tape);
     if (S.orders.length) {
       h += '<div class="ofx-lbl">הפקודות שלך</div>';
       S.orders.slice().reverse().slice(0, 6).forEach(function (o) {
         var stt = o.state === 'working' ? 'ממתינה' : o.state === 'filled' ? 'בוצעה' : o.state === 'triggered' ? 'הופעלה' : 'בוטלה';
-        h += '<div class="ofx-ol ' + (o.state === 'filled' ? 'f' : '') + '"><span>' + typeName(o.type) + (o.price !== null ? ' ' + o.price : '') + ' · ' + o.qty + '</span><span>' + stt + (o.filled ? ' (' + o.filled + ')' : '') + '</span></div>';
+        h += '<div class="ofx-ol ' + (o.state === 'filled' ? 'f' : '') + '"><span>' + typeName(o.type) + (o.price !== null ? ' ' + f2(o.price) : '') + ' · ' + o.qty + '</span><span>' + stt + (o.filled ? ' (' + o.filled + ')' : '') + '</span></div>';
       });
     }
     h += '<div class="ofx-lbl">מי פגש את מי</div><div class="ofx-log">' + (S.log.length ? S.log.map(function (x) { return '<div>' + x + '</div>'; }).join('') : '<div style="color:var(--gray-500)">עדיין לא קרה כלום. שלח גל או הנח פקודה.</div>') + '</div>';
