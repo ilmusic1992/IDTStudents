@@ -736,6 +736,37 @@
   api.menu = prMenu;
 
 
+
+  /* ---------- כניסות ממסך הבית של מבחן הרמה ---------- */
+  var pendingChapter = null, _ppHome = window.ppRenderHome;
+  window.ppRenderHome = function () {
+    if (pendingChapter) { var id = pendingChapter; pendingChapter = null; _ppHome(); ppOpenChapter(id); return; }
+    _ppHome();
+  };
+  function openChapter(id, sid, name) { pendingChapter = id; ppEnter(sid || '', name || ''); }
+  window.ltRenderHome = function () {
+    LT.mode = null;
+    $('lt-content').innerHTML =
+      '<div class="lt-slide">' +
+      '<div class="lt-section-lbl">מבחן רמה חדש</div>' +
+      '<div class="lt-student-item" onclick="ltGoTo(\'pickStudent\')"><span>▶ התחל מבחן רמה לתלמיד</span><span class="arrow">‹</span></div>' +
+      '<div class="lt-section-lbl">אחרי המכינה</div>' +
+      '<div class="lt-student-item" onclick="ofx.ltPick()"><span>✅ מבחן סיכום לתלמיד</span><span class="arrow">‹</span></div>' +
+      '<div class="lt-student-item" onclick="ofx.ltPractice()"><span>🎯 תרגול פקודות ותנועת מחיר</span><span class="arrow">‹</span></div>' +
+      '<div class="lt-section-lbl">תיעוד</div>' +
+      '<div class="lt-student-item" onclick="ltGoTo(\'history\')"><span>📋 היסטוריית מבחנים</span><span class="arrow">‹</span></div>' +
+      '</div>';
+  };
+  var _ltStart = window.ltStartForStudent;
+  window.ltStartForStudent = function (sid) {
+    if (LT.mode !== 'summary') return _ltStart(sid);
+    var s = allStudents.find(function (x) { return x.id === sid; });
+    LT.mode = null;
+    openChapter('ch-summary', sid, s ? adminName(s) : 'תלמיד');
+  };
+  window.ofx.ltPick = function () { LT.mode = 'summary'; ltGoTo('pickStudent'); };
+  window.ofx.ltPractice = function () { openChapter('ch-practice', '', 'תרגול'); };
+
   /* ---------- registration ---------- */
   PP_SCREEN_RENDERERS['ofx-summary'] = function () { return mount(sxIntro); };
   if (!PP_CHAPTERS.some(function (c) { return c.id === 'ch-summary'; })) {
