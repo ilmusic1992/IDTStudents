@@ -288,10 +288,16 @@ input:focus{border-color:rgb(var(--hue));box-shadow:0 0 0 3px rgba(var(--hue),.1
  }else{
   /* משתמש שכבר מחובר (נטען רק אם יש סשן שמור) */
   var has=false;try{for(var k in localStorage){if(k.indexOf('firebase:authUser:')===0){has=true;break}}}catch(e){}
-  if(has)loadFB().then(function(f){f.auth.onAuthStateChanged(function(u){
+  /* Firebase 9 שומר את ההתחברות ב-IndexedDB ולא ב-localStorage, לכן בודקים גם שם */
+  function hasSession(cb){
+   if(has)return cb(true);
+   try{if(window.indexedDB&&indexedDB.databases){indexedDB.databases().then(function(l){cb(l.some(function(d){return d.name==='firebaseLocalStorageDb'}))}).catch(function(){cb(true)});return}}catch(e){}
+   cb(true);
+  }
+  hasSession(function(ok){if(ok)loadFB().then(function(f){f.auth.onAuthStateChanged(function(u){
    if(!u){signedIn=false;return}
    signedIn=true;f.db.collection('milonUsers').doc(u.uid).get().then(function(d){if(d.exists)signedName=d.data().name||''}).catch(function(){});
-  })});
+  })})});
  }
  setMode(0);
 })();
