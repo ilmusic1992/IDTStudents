@@ -3,7 +3,7 @@
   'use strict';
   if (window.__btLoaded) return; window.__btLoaded = true;
 
-  var VERSION = 'bt-1';
+  var VERSION = 'bt-2';
   var BT = { list: [], sid: null, view: 'home', loaded: false, err: '' };
   var SW = ['TradingView', 'ATAS', 'Tradezella', 'אחר'];
   var RL = [
@@ -61,7 +61,7 @@
     '.bt-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-top:1px solid #f3f4f6;display:flex;z-index:210;padding:6px 0 8px}',
     '.bt-nav div{flex:1;text-align:center;font-size:11px;color:#6b7280;cursor:pointer;padding:4px 0}.bt-nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.bt-nav div.on{color:var(--green);font-weight:800}',
     '.bt-saved{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#15803d;color:#fff;padding:6px 14px;border-radius:99px;font-size:12px;font-weight:700;z-index:300;opacity:0;transition:opacity .2s;pointer-events:none}.bt-saved.on{opacity:1}',
-    '.bt-pill{display:inline-block;background:#fef3c7;color:#92400e;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700}'
+    '.bt-num{display:block;text-align:right;direction:ltr;unicode-bidi:isolate;font-weight:800}.bt-in[type=number],.bt-in[type=time]{text-align:right;direction:ltr}.bt-pill{display:inline-block;background:#fef3c7;color:#92400e;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700}'
   ].join('');
   document.head.appendChild(css);
 
@@ -102,7 +102,7 @@
   function vHome() {
     var last = BT.list[0];
     var hero = '<img class="bt-hero" src="backtest-hero.jpg?' + VERSION + '" onerror="this.outerHTML=\'<div class=&quot;bt-herofb&quot;>כוח נבנה בחזרות</div>\'">';
-    var cont = last ? '<div class="bt-card bt-cont" onclick="btx.open(\'' + last.id + '\')"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:800;font-size:18px">ממשיכים מאיפה שעצרת</div><div style="color:#6b7280;margin-top:2px">' + esc(last.name) + ' · עסקאות שתועדו</div></div><span style="font-size:26px;color:#6b7280">‹</span></div><div style="font-weight:800;margin-top:12px">' + (last.tradeCount || 0) + ' / 100</div><div class="bt-bar"><i style="width:' + Math.min(100, last.tradeCount || 0) + '%"></i></div></div>' : '';
+    var cont = last ? '<div class="bt-card bt-cont" onclick="btx.open(\'' + last.id + '\')"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:800;font-size:18px">ממשיכים מאיפה שעצרת</div><div style="color:#6b7280;margin-top:2px">' + esc(last.name) + ' · עסקאות שתועדו</div></div><span style="font-size:26px;color:#6b7280">‹</span></div><div class="bt-num" style="margin-top:12px">' + (last.tradeCount || 0) + ' / 100</div><div class="bt-bar"><i style="width:' + Math.min(100, last.tradeCount || 0) + '%"></i></div></div>' : '';
     var st = ['מגדירים אסטרטגיה', 'מתעדים 100 עסקאות', 'קוראים את המספרים', 'משפרים את השיטה'];
     return hero + cont + '<button class="bt-btn" onclick="btx.newS()">+ אסטרטגיה חדשה</button><button class="bt-btn l" onclick="btx.newS(\'sb\')">התחלה מתבנית IDT</button>' +
       '<div class="bt-h2">מהשיטה לנתונים</div><div class="bt-grid">' + st.map(function (s, i) { return '<div class="bt-step"><i>' + (i + 1) + '</i><b>' + s + '</b></div>'; }).join('') + '</div>';
@@ -112,7 +112,7 @@
     var h = '<div class="bt-h2" style="margin-top:12px">האסטרטגיות שלי</div>';
     if (!BT.list.length) h += '<div class="bt-card" style="color:#6b7280">עוד אין אסטרטגיות. פתח את הראשונה.</div>';
     BT.list.forEach(function (s) {
-      h += '<div class="bt-card" style="cursor:pointer" onclick="btx.open(\'' + s.id + '\')"><div style="display:flex;justify-content:space-between"><b style="font-size:17px">' + esc(s.name) + '</b><span class="bt-chip">' + esc(s.asset || '') + '</span></div><div style="color:#6b7280;margin-top:4px">' + esc(s.software || '') + ' · ' + (s.checklist || []).length + ' רכיבי סטאפ</div><div class="bt-bar"><i style="width:' + Math.min(100, s.tradeCount || 0) + '%"></i></div><div style="font-size:12px;color:#6b7280;margin-top:4px">' + (s.tradeCount || 0) + ' / 100</div></div>';
+      h += '<div class="bt-card" style="cursor:pointer" onclick="btx.open(\'' + s.id + '\')"><div style="display:flex;justify-content:space-between"><b style="font-size:17px">' + esc(s.name) + '</b><span class="bt-chip">' + esc(s.asset || '') + '</span></div><div style="color:#6b7280;margin-top:4px">' + esc(s.software || '') + ' · ' + (s.checklist || []).length + ' רכיבי סטאפ</div><div class="bt-bar"><i style="width:' + Math.min(100, s.tradeCount || 0) + '%"></i></div><div class="bt-num" style="font-size:12px;color:#6b7280;font-weight:500;margin-top:4px">' + (s.tradeCount || 0) + ' / 100</div></div>';
     });
     return h + '<button class="bt-btn" onclick="btx.newS()">+ אסטרטגיה חדשה</button><button class="bt-btn l" onclick="btx.newS(\'sb\')">התחלה מתבנית IDT</button>';
   }
