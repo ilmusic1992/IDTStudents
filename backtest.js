@@ -3,7 +3,7 @@
   'use strict';
   if (window.__btLoaded) return; window.__btLoaded = true;
 
-  var VERSION = 'bt-2';
+  var VERSION = 'bt-3';
   var BT = { list: [], sid: null, view: 'home', loaded: false, err: '' };
   var SW = ['TradingView', 'ATAS', 'Tradezella', 'אחר'];
   var RL = [
@@ -47,7 +47,7 @@
     '.bt-h2{font-size:24px;font-weight:800;margin:22px 0 12px}',
     '.bt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}',
     '.bt-step{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px;min-height:100px;position:relative}',
-    '.bt-step i{position:absolute;top:10px;inset-inline-end:10px;width:34px;height:34px;border-radius:50%;background:#dcfce7;color:#15803d;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}',
+    '.bt-step i{position:absolute;top:10px;inset-inline-start:10px;width:34px;height:34px;border-radius:50%;background:#dcfce7;color:#15803d;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}',
     '.bt-step b{display:block;margin-top:32px;font-size:18px;line-height:1.2;font-weight:800}',
     '.bt-in{width:100%;padding:11px;border:1px solid #e5e7eb;border-radius:8px;font:15px Heebo,sans-serif;margin-top:6px;background:#fff}',
     '.bt-lbl{font-size:12px;font-weight:700;color:#374151;display:block;margin-top:10px}',
