@@ -203,16 +203,17 @@
     video: '<rect x="4.5" y="10.5" width="18" height="14" rx="3"/><path d="M9 7.5h15.5A3 3 0 0127.5 10.5V20"/><path d="M12.5 14.5l6 3.5-6 3.5z" fill="url(#t27gold)" stroke="none"/>',
     head: '<path d="M10.5 28v-4.5C7 22 5 18.5 5 14.5 5 8.5 9.8 4 16 4s11 4.2 11 9.6c0 3.2-1.4 5.5-3.2 7V28z"/><path d="M20.5 9l-2.6 6.2-6.3 2.6 2.6-6.2z"/><circle cx="16.2" cy="13.4" r="1" fill="url(#t27gold)" stroke="none"/>',
     fork: '<circle cx="6.5" cy="16" r="2.4"/><path d="M8.9 16C15 16 14 8 21 8h5.5M23.5 5.3L26.5 8l-3 2.7"/><path d="M8.9 16C15 16 14 24 21 24h5.5M23.5 21.3L26.5 24l-3 2.7"/>',
-    ruler: '<path d="M4.5 21.5L19 7l5.5 5.5L10 27z"/><path d="M9 17.5l2.6 2.6M12 14.5l2 2M15 11.5l2.6 2.6"/><path d="M22 21l5 5M27 21l-5 5"/>',
-    squares: '<rect x="6" y="5" width="8.5" height="8.5" rx="2.2" fill="url(#t27gold)" stroke="none"/><rect x="6" y="18.5" width="8.5" height="8.5" rx="2.2" fill="url(#t27gold)" stroke="none"/><path d="M3.5 16h25"/><path d="M23 12.5V5M20.3 7.7L23 5l2.7 2.7"/><path d="M23 19.5V27M20.3 24.3L23 27l2.7-2.7"/>',
+    ruler: '<rect x="2.5" y="11" width="27" height="10" rx="2" transform="rotate(-35 16 16)"/><g transform="rotate(-35 16 16)"><path d="M7 11v4M11.5 11v3M16 11v4.5M20.5 11v3M25 11v4"/></g>',
+    squares: '<rect x="3.5" y="5" width="8" height="10" rx="2" fill="url(#t27gold)" stroke="none"/><rect x="3.5" y="19" width="8" height="8" rx="2" fill="url(#t27gold)" stroke="none"/><path d="M2.5 17h10"/><text x="14.5" y="21.5" font-family="Heebo,Arial,sans-serif" font-size="12.5" font-weight="700" fill="url(#t27gold)" stroke="none">1:2</text>',
+    calc: '<rect x="5.5" y="3" width="21" height="26" rx="3.5"/><rect x="9" y="6.8" width="14" height="5.2" rx="1.2" fill="url(#t27gold)" stroke="none"/><g fill="url(#t27gold)" stroke="none"><rect x="9" y="15.5" width="3.6" height="3.2" rx=".8"/><rect x="14.2" y="15.5" width="3.6" height="3.2" rx=".8"/><rect x="19.4" y="15.5" width="3.6" height="3.2" rx=".8"/><rect x="9" y="20.5" width="3.6" height="3.2" rx=".8"/><rect x="14.2" y="20.5" width="3.6" height="3.2" rx=".8"/><rect x="19.4" y="20.5" width="3.6" height="3.2" rx=".8"/></g>',
     calendar: '<rect x="4.5" y="7" width="23" height="20" rx="4.5"/><path d="M10.5 4v5M21.5 4v5"/><circle cx="16" cy="18.5" r="4.5"/><circle cx="16" cy="18.5" r="1.9" fill="url(#t27gold)" stroke="none"/>',
     list: '<rect x="5" y="4" width="22" height="24" rx="4.5"/><circle cx="10.5" cy="10" r="1.7"/><circle cx="10.5" cy="16" r="1.7" fill="url(#t27gold)" stroke="none"/><circle cx="10.5" cy="22" r="1.7"/><path d="M15 10h8M15 16h8M15 22h8"/>',
     clip: '<rect x="6" y="7" width="20" height="21" rx="3.5"/><path d="M12 7V5.6A1.6 1.6 0 0113.6 4h4.8A1.6 1.6 0 0120 5.6V7"/><path d="M10.2 14.2l1.8 1.8 3.2-3.4M10.2 21.2l1.8 1.8 3.2-3.4"/><path d="M18.5 14.5h4.5M18.5 21.5h4.5"/>',
-    shield: '<path d="M16 3.5l10 3.6v8c0 6-4.4 10.4-10 12.4C10.4 25.5 6 21.1 6 15.1v-8z"/><path d="M10.5 19.5l4-4 3 2.5 5-5.5"/><path d="M20 12.5h3v3"/>',
-    bars: '<rect x="5.5" y="8" width="5" height="15" rx="1.2" fill="url(#t27gold)" stroke="none"/><rect x="13.5" y="8" width="5" height="15" rx="1.2" fill="url(#t27gold)" stroke="none"/><rect x="21.5" y="8" width="5" height="15" rx="1.2" fill="url(#t27gold)" stroke="none"/><path d="M3.5 26.5h25"/>',
+    shield: '<path d="M16 1.5l12.5 4.4v10c0 7.4-5.4 12.6-12.5 15C8.9 28.5 3.5 23.3 3.5 15.9v-10z" stroke-width="2.1"/><path d="M16 5.2l9 3.2v7.4c0 5.4-3.8 9.3-9 11.2-5.2-1.9-9-5.8-9-11.2V8.4z" opacity=".5" stroke-width=".9"/><path d="M10.5 16l4 4 7-8" stroke-width="2.4"/>',
+    bars: '<rect x="4.5" y="21" width="5" height="6" rx="1.2" fill="url(#t27gold)" stroke="none"/><rect x="13.5" y="16" width="5" height="11" rx="1.2" fill="url(#t27gold)" stroke="none"/><rect x="22.5" y="10" width="5" height="17" rx="1.2" fill="url(#t27gold)" stroke="none"/><path d="M3 28.5h26"/><path d="M4 14.5l8-5 5 3.5 10-8M21.5 5h5.5v5.5"/>',
     jr: '<path d="M2.5 8c4-1.6 8-1.2 12 1.4v16.2c-4-1.8-8-1.4-12-.2z"/><path d="M29.5 8c-4-1.6-8-1.2-12 1.4v16.2c4-1.8 8-1.4 12-.2z"/><path d="M24.5 17.5a3.6 3.6 0 11-1.2-2.6"/><path d="M23.4 12.6v2.7h2.7"/>'
   };
-  var GK = { 'מבוא': 'book', 'אינדיקטורים': 'candles', 'ספריית': 'video', 'מנטלי': 'head', 'חלופית': 'fork', 'נקודות': 'ruler', 'טבלת': 'squares', 'יעד': 'calendar', 'תיאום': 'list', 'מבחן': 'clip', 'שרידות': 'shield', 'עקביות': 'bars', 'בקטסט': 'jr' };
+  var GK = { 'מבוא': 'book', 'אינדיקטורים': 'candles', 'ספריית': 'video', 'מנטלי': 'head', 'חלופית': 'fork', 'נקודות': 'ruler', 'טבלת': 'squares', 'יעד': 'calc', 'תיאום': 'list', 'מבחן': 'clip', 'שרידות': 'shield', 'עקביות': 'bars', 'בקטסט': 'jr' };
   function medal(k) {
     return '<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30.4" fill="url(#t27bg)"/><circle cx="32" cy="32" r="30.4" stroke="url(#t27gold)" stroke-width="1.7"/><circle cx="32" cy="32" r="27.4" stroke="url(#t27gold)" stroke-width=".6" opacity=".55"/>' +
       '<g transform="translate(16 16)" stroke="url(#t27gold)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + (GL[k] || GL.book) + '</g>' +
@@ -276,6 +277,31 @@
     '}'
   ].join('');
   function applyTheme() { var on = window.isAdmin || window.T27_ALL; document.documentElement.classList.toggle('t27', !!on); document.body.classList.toggle('t27', !!on); if (on) { decorateTools(); decorateTools2(); } }
+  (function () {
+    var st = document.createElement('style'); st.id = 't27-calc';
+    var G = 'background:rgba(255,255,255,.42) !important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(212,176,106,.35) !important;box-shadow:0 6px 18px rgba(90,70,30,.07) !important';
+    st.textContent = [
+      'html.t27 .calc-screen:not(.mc-dark){background:#f7f3ec url(home-bg.jpg?v=1) left top/cover fixed !important}',
+      'html.t27 .calc-screen:not(.mc-dark) .calc-header,html.t27 .calc-screen:not(.mc-dark) .back-btn{background:transparent !important;box-shadow:none !important}',
+      'html.t27 .calc-screen:not(.mc-dark) .card,html.t27 .calc-screen:not(.mc-dark) .trading-card,html.t27 .calc-screen:not(.mc-dark) .admin-alert,html.t27 .calc-screen:not(.mc-dark) .result-big,html.t27 .calc-screen:not(.mc-dark) .result-sm,html.t27 .calc-screen:not(.mc-dark) .ext-card,html.t27 .calc-screen:not(.mc-dark) .tx-empty{' + G + ';border-radius:18px}',
+      'html.t27 .calc-screen:not(.mc-dark) input,html.t27 .calc-screen:not(.mc-dark) select,html.t27 .calc-screen:not(.mc-dark) textarea{background:rgba(255,255,255,.7) !important;border:1px solid rgba(212,176,106,.45) !important;border-radius:12px}',
+      '@media (min-width:900px){html.t27 .calc-screen:not(.mc-dark)>*{max-width:900px;margin-left:auto;margin-right:auto}}',
+      /* בקטסט */
+      'html.t27 #calc-backtest{background:#f7f3ec url(home-bg.jpg?v=1) left top/cover fixed !important}',
+      'html.t27 .bt-card,html.t27 .bt-step,html.t27 .bt-sw div{' + G + '}',
+      'html.t27 .bt-cont{background:rgba(220,245,230,.55) !important}',
+      'html.t27 .bt-sw div.on{background:rgba(220,245,230,.7) !important;border-color:#16a34a !important}',
+      'html.t27 .bt-in,html.t27 .bt-btn.l{background:rgba(255,255,255,.7) !important}',
+      'html.t27 .bt-nav{background:rgba(255,255,255,.55) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(212,176,106,.35);border-radius:999px;bottom:14px;width:calc(100% - 24px)}',
+      '@media (min-width:900px){',
+      'html.t27 #calc-backtest .bt-head,html.t27 #calc-backtest .bt-c{max-width:1040px;margin-left:auto;margin-right:auto}',
+      'html.t27 .bt-hero{height:230px;object-fit:cover;object-position:60% 40%;border-radius:26px}',
+      'html.t27 .bt-grid{grid-template-columns:repeat(4,1fr)}',
+      'html.t27 .bt-nav{width:auto;min-width:460px;max-width:none;padding:6px 22px}',
+      '}'
+    ].join('');
+    document.head.appendChild(st);
+  })();
   function clearLogo() {
     try {
       var i = document.querySelector('.app-header>img'); if (!i || i.getAttribute('data-clr') || !i.complete || !i.naturalWidth) return;
