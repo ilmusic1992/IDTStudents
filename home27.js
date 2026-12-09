@@ -3,69 +3,93 @@
   'use strict';
   if (window.__home27) return; window.__home27 = true;
   var C = function () { return window.lesson1 && window.lesson1.C; };
+  var G = '#1f5d3a';
+
+  function svg(p, s, sw) { return '<svg width="' + (s || 30) + '" height="' + (s || 30) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; }
+  var IC = {
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    book: '<path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1z"/><path d="M12 6v14"/>',
+    chart: '<path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
+    chev: '<path d="M15 5l-7 7 7 7"/>',
+    notes: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/>'
+  };
+  var CANDLES = '<svg width="74" height="74" viewBox="0 0 80 80" fill="none" stroke="' + G + '" stroke-width="3" stroke-linecap="round"><rect x="10" y="34" width="12" height="20" rx="3"/><path d="M16 26v8M16 54v8"/><rect x="34" y="24" width="12" height="22" rx="3"/><path d="M40 14v10M40 46v8"/><rect x="58" y="10" width="12" height="20" rx="3"/><path d="M64 4v6M64 30v8"/><path d="M8 66c20 2 44-10 66-30" stroke="#c9a55a" stroke-width="2.5"/></svg>';
+  var BOOKM = '<svg width="74" height="74" viewBox="0 0 80 80" fill="none" stroke="' + G + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14c10-4 24-3 34 4 10-7 24-8 34-4v46c-10-4-24-3-34 4-10-7-24-8-34-4z"/><path d="M40 18v46"/><path d="M52 40v22l6-5 6 5V36" fill="#d9b66a" stroke="#c9a55a"/></svg>';
 
   var css = document.createElement('style');
   css.textContent = [
     '.h27-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;display:flex;justify-content:center;overflow:auto}',
-    '.h27{background:#faf7f2;width:100%;max-width:430px;min-height:100%;direction:rtl;font-family:Heebo,sans-serif;padding:16px 18px 30px;box-sizing:border-box;position:relative}',
-    '.h27-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}',
-    '.h27-bar select{border:1.5px solid #d1d5db;border-radius:8px;padding:5px;font:600 12px Heebo}',
+    '.h27{background:#faf6ef radial-gradient(circle at 0 0,#fff4d6 0,rgba(255,244,214,0) 45%);width:100%;max-width:430px;min-height:100%;direction:rtl;font-family:Heebo,sans-serif;padding:0 20px 100px;box-sizing:border-box;position:relative;color:#111}',
+    '.h27-adm{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}',
+    '.h27-adm select{border:1.5px solid #d1d5db;border-radius:8px;padding:5px;font:600 12px Heebo;max-width:55%}',
     '.h27-x{background:#111;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:700 12px Heebo;cursor:pointer}',
-    '.h27 h1{font-size:28px;font-weight:900;margin:14px 0 2px;color:#111}',
-    '.h27 .sub{font-size:17px;color:#6b7280;margin-bottom:16px}',
-    '.h27-hero{position:relative;display:flex;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#eaf4ea,#f4f9f1);box-shadow:0 6px 20px rgba(0,0,0,.08);min-height:230px}',
-    '.h27-hero .img{flex:0 0 42%;background:url(home-hero.jpg) center/cover no-repeat}',
-    '.h27-hero .tx{flex:1;padding:16px 16px 16px 14px;display:flex;flex-direction:column;justify-content:center;border-radius:60px 0 0 60px / 120px 0 0 120px;background:linear-gradient(135deg,#eaf4ea,#f4f9f1);margin-right:-18px;position:relative}',
-    '.h27-hero small{font-size:14px;color:#374151}.h27-hero .tt{font-size:25px;font-weight:900;margin:6px 0 2px;line-height:1.2;color:#111}',
-    '.h27-hero .ln{font-size:14px;color:#4b5563}',
-    '.h27-pg{height:7px;border-radius:4px;background:#c8d9c8;margin:12px 0;overflow:hidden;direction:rtl}.h27-pg i{display:block;height:100%;background:#14532d;border-radius:4px}',
-    '.h27-go{background:#14532d;color:#fff;border:0;border-radius:12px;padding:12px;font:800 15px Heebo;cursor:pointer;box-shadow:0 4px 10px rgba(20,83,45,.3)}',
-    '.h27 h2{font-size:21px;font-weight:900;margin:22px 0 10px}',
-    '.h27-tl{display:grid;grid-template-columns:1fr 1fr;gap:12px}',
-    '.h27-t{border-radius:18px;padding:16px 10px;text-align:center;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.06)}',
-    '.h27-t .e{font-size:42px}.h27-t b{display:block;font-size:17px;margin-top:6px}.h27-t span{font-size:13px;color:#6b7280}',
-    '.h27-task{margin-top:14px;background:#fff;border:2px solid #16a34a;border-radius:16px;padding:12px 14px}.h27-task b{color:#15803d;font-size:13px}.h27-task div{font-weight:800;font-size:16px;margin-top:4px}',
-    '.h27-row{margin-top:14px;background:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 12px rgba(0,0,0,.05);cursor:pointer}',
-    '.h27-ic{width:42px;height:42px;border-radius:12px;background:#ecfdf5;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}',
-    '.h27-rt{flex:1;text-align:right}.h27-rt b{font-size:17px}.h27-rt div{color:#6b7280;font-size:14px}.h27-ch{font-size:24px;color:#6b7280}',
-    '.h27{padding-bottom:90px}',
-    '.h27-nav{position:sticky;bottom:-30px;margin:26px -18px -30px;background:#fff;border-top:1px solid #e5e7eb;display:flex;padding:8px 6px 10px}',
-    '.h27-nav div{flex:1;text-align:center;font-size:13px;font-weight:700;color:#4b5563;cursor:pointer;padding:6px 0;border-radius:14px}.h27-nav div span{display:block;font-size:22px}.h27-nav div.on{color:#15803d;background:#ecfdf5}',
+    '.h27-top{display:flex;justify-content:space-between;align-items:center;padding:14px 0 12px;border-bottom:1px solid #e5e1d8}',
+    '.h27-logo{display:flex;flex-direction:column;align-items:flex-end;line-height:1}',
+    '.h27-logo b{font-size:36px;font-weight:900;letter-spacing:-1px;display:flex;align-items:center;gap:5px;direction:ltr}.h27-logo b:before{content:"";width:7px;height:30px;background:#22c55e;border-radius:2px}',
+    '.h27-logo small{font-size:11px;color:#374151;margin-top:3px;font-weight:600}',
+    '.h27-av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#1f7a3f,#14532d);color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(20,83,45,.35)}',
+    '.h27 h1{font-size:36px;font-weight:900;margin:26px 0 4px;line-height:1.15;display:flex;align-items:center;gap:10px}',
+    '.h27 .sub{font-size:21px;color:#6b6b6b;margin-bottom:22px}',
+    '.h27-hero{position:relative;display:flex;border-radius:28px;overflow:hidden;background:#e7f1e5;box-shadow:0 10px 28px rgba(60,80,50,.15),0 0 0 1px rgba(255,255,255,.6) inset;min-height:250px}',
+    '.h27-hero .tx{flex:1 1 56%;padding:20px 20px 20px 16px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,#e9f3e7,#f6faf3);border-radius:0 0 0 0;position:relative;z-index:2;clip-path:none}',
+    '.h27-hero .img{flex:0 0 46%;background:url(home-hero.jpg) center/cover no-repeat;position:relative}',
+    '.h27-hero .img:after{content:"";position:absolute;inset:0 0 0 auto;width:60px;background:linear-gradient(90deg,rgba(233,243,231,0),#e9f3e7)}',
+    '.h27-hero small{font-size:20px;color:#2b2b2b}.h27-hero .tt{font-size:34px;font-weight:900;margin:8px 0 6px;line-height:1.1}',
+    '.h27-hero .ln{font-size:19px;color:#374151}',
+    '.h27-pg{height:8px;border-radius:5px;background:#bfd0bf;margin:14px 0 16px;overflow:hidden}.h27-pg i{display:block;height:100%;background:#14532d;border-radius:5px;margin-right:0}',
+    '.h27-go{background:linear-gradient(180deg,#1f6b44,#14532d);color:#fff;border:0;border-radius:14px;padding:15px;font:800 21px Heebo;cursor:pointer;box-shadow:0 6px 14px rgba(20,83,45,.35)}',
+    '.h27 h2{font-size:28px;font-weight:900;margin:30px 0 14px}',
+    '.h27-tl{display:grid;grid-template-columns:1fr 1fr;gap:16px}',
+    '.h27-t{border-radius:24px;padding:22px 12px 20px;text-align:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.07);min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.7)}',
+    '.h27-t b{display:block;font-size:23px;font-weight:900;margin-top:10px}.h27-t span{font-size:16px;color:#6b6b6b;margin-top:2px}',
+    '.h27-task{margin-top:16px;background:#fff;border:2px solid #16a34a;border-radius:20px;padding:14px 16px}.h27-task b{color:#15803d;font-size:15px}.h27-task div{font-weight:800;font-size:19px;margin-top:4px}',
+    '.h27-row{margin-top:18px;background:#fff;border-radius:24px;padding:22px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 6px 18px rgba(0,0,0,.07);cursor:pointer}',
+    '.h27-ic{color:' + G + ';flex:none;display:flex}',
+    '.h27-rt{flex:1;text-align:right}.h27-rt b{font-size:24px;font-weight:900;display:block}.h27-rt div{color:#6b6b6b;font-size:20px;margin-top:2px}.h27-ch{color:#374151;display:flex}',
+    '.h27-nav{position:sticky;bottom:0;margin:30px -20px 0;background:rgba(255,255,255,.96);border-top:1px solid #e5e7eb;display:flex;padding:10px 10px 14px;box-shadow:0 -6px 18px rgba(0,0,0,.05)}',
+    '.h27-nav div{flex:1;text-align:center;font-size:16px;font-weight:700;color:#374151;cursor:pointer;padding:8px 0;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:3px}.h27-nav div.on{color:#15803d;background:#e5f3e8}',
     '.h27-pvb{display:block;width:100%;margin:10px 0;background:#f0fdf4;border:1.5px dashed #16a34a;color:#15803d;border-radius:12px;padding:10px;font:700 13px Heebo;cursor:pointer}'
   ].join('');
   document.head.appendChild(css);
 
   function nextTopic(s) {
-    var c = C(), t = c.trk(s), E = c;
+    var c = C(), t = c.trk(s);
     if (t === 'course') { for (var i = 0; i < c.ANCHORS.length; i++) if (!(s.anchors && s.anchors['a' + i])) return c.ANCHORS[i]; return c.ANCHORS[7]; }
     if (t === 'pkg' && s.pkgType === 'focus') { var tp = (s.topics || []).filter(function (x) { return (s.topicsDone || []).indexOf(x) < 0; }); return tp[0] || 'סיכום והמשך'; }
-    var st = c.stageOf(s); return 'שלב ' + st + ' – ' + c.STAGES[st];
+    var st = c.stageOf(s); return c.STAGES[st];
   }
   function openPage(p) { var o = document.getElementById('h27-ov'); if (o) o.remove(); showPage(p); }
+  var DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  function row(ic, t, sub, click) {
+    return '<div class="h27-row" onclick="' + click + '"><div class="h27-ic">' + svg(ic, 46, 1.6) + '</div><div class="h27-rt"><b>' + t + '</b><div>' + sub + '</div></div><span class="h27-ch">' + svg(IC.chev, 26, 2) + '</span></div>';
+  }
+  function nextRow(nx) {
+    var bk = document.getElementById('booking-btn-home'), url = bk && bk.getAttribute('href');
+    if (nx && nx.date) {
+      var d = new Date(nx.date + 'T12:00:00');
+      return row(IC.cal, 'השיעור הבא שלי', 'יום ' + DAYS[d.getDay()] + (nx.time ? ' · ' + nx.time : ' · ' + d.getDate() + '/' + (d.getMonth() + 1)), "home27.go('lessons')");
+    }
+    return row(IC.cal, 'השיעור הבא שלי', 'עוד לא נקבע · לקביעת שיעור', url ? "window.open('" + url + "','_blank')" : '');
+  }
 
   function paint(s, tasks, count, nx) {
     var c = C(), ov = document.getElementById('h27-ov'); if (!ov) return;
     var total = parseInt(s.totalLessons) || 0, pct = total ? Math.min(100, Math.round(count / total * 100)) : 0;
-    var first = (s.name || s.email || '').split(' ')[0];
+    var nm = s.name || s.email || '', first = nm.split(' ')[0];
     var opts = (window.allStudents || []).filter(function (x) { return !x.archived; }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === s.id ? ' selected' : '') + '>' + c.E(window.adminName ? adminName(x) : x.name) + '</option>'; }).join('');
-    var h = '<div class="h27"><div class="h27-bar"><button class="h27-x" onclick="document.getElementById(\'h27-ov\').remove()">סגור תצוגה</button><select onchange="home27.open(this.value)">' + opts + '</select></div>' +
-      '<h1>טוב שחזרת, ' + c.E(first) + ' 👋</h1><div class="sub">ממשיכים מאיפה שעצרת</div>' +
-      '<div class="h27-hero"><div class="tx"><small>השיעור שלך</small><div class="tt">' + c.E(nextTopic(s)) + '</div>' + (total ? '<div class="ln">שיעור ' + Math.min(count + 1, total) + ' מתוך ' + total + '</div><div class="h27-pg"><i style="width:' + pct + '%"></i></div>' : '<div class="h27-pg"><i style="width:0"></i></div>') + '<button class="h27-go" onclick="home27.go(\'lessons\')">המשך לשיעור</button></div><div class="img"></div></div>';
+    var h = '<div class="h27"><div class="h27-adm"><button class="h27-x" onclick="document.getElementById(\'h27-ov\').remove()">סגור תצוגה</button><select onchange="home27.open(this.value)">' + opts + '</select></div>' +
+      '<div class="h27-top"><div class="h27-logo"><b>IDT</b><small>איתמר דיי טריידינג</small></div><div class="h27-av">' + c.E(nm.charAt(0).toUpperCase()) + '</div></div>' +
+      '<h1>טוב שחזרת, ' + c.E(first) + ' <span style="font-size:30px">👋</span></h1><div class="sub">ממשיכים מאיפה שעצרת</div>' +
+      '<div class="h27-hero"><div class="tx"><small>השיעור שלך</small><div class="tt">' + c.E(nextTopic(s)) + '</div>' + (total ? '<div class="ln">שיעור ' + Math.min(count + 1, total) + ' מתוך ' + total + '</div>' : '') + '<div class="h27-pg"><i style="width:' + pct + '%"></i></div><button class="h27-go" onclick="home27.go(\'lessons\')">המשך לשיעור</button></div><div class="img"></div></div>';
     if (tasks) h += '<div class="h27-task"><b>🎯 המשימה שלי השבוע</b><div>' + c.E(tasks.task) + '</div></div>';
-    h += '<h2>מה בא לך לתרגל?</h2><div class="h27-tl"><div class="h27-t" style="background:linear-gradient(135deg,#f5ecd7,#fbf6ea)" onclick="home27.milon()"><div class="e">📖</div><b>מילון המושגים</b><span>כל המושגים במקום אחד</span></div><div class="h27-t" style="background:linear-gradient(135deg,#e6f3e6,#f2faf2)" onclick="home27.bt()"><div class="e">📈</div><b>בקטסט</b><span>תרגול על הגרף</span></div></div>' +
-      nextRow(nx) +
-      '<div class="h27-row" onclick="home27.go(\'lessons\')"><div class="h27-ic">📚</div><div class="h27-rt"><b>השיעורים שלי</b><div>סיכומים ומשימות</div></div><span class="h27-ch">‹</span></div>' +
-      '<div class="h27-nav">' + [['home', 'בית', '🏠'], ['lessons', 'שיעורים', '📖'], ['trading', 'מסחר', '📈'], ['extensions', 'כלים', '🧰']].map(function (n) { return '<div class="' + (n[0] === 'home' ? 'on' : '') + '" onclick="home27.go(\'' + n[0] + '\')"><span>' + n[2] + '</span>' + n[1] + '</div>'; }).join('') + '</div></div>';
+    h += '<h2>מה בא לך לתרגל?</h2><div class="h27-tl">' +
+      '<div class="h27-t" style="background:linear-gradient(135deg,#e3efe2,#f3f8f1)" onclick="home27.bt()">' + CANDLES + '<b>בקטסט</b><span>תרגול על הגרף</span></div>' +
+      '<div class="h27-t" style="background:linear-gradient(135deg,#f4ead3,#fbf6ea)" onclick="home27.milon()">' + BOOKM + '<b>מילון המושגים</b><span>כל המושגים במקום אחד</span></div></div>' +
+      nextRow(nx) + row(IC.notes, 'השיעורים שלי', 'סיכומים ומשימות', "home27.go('lessons')") +
+      '<div class="h27-nav">' + [['home', 'בית'], ['book', 'שיעורים'], ['chart', 'מסחר'], ['grid', 'כלים']].map(function (n, i) { var pg = ['home', 'lessons', 'trading', 'extensions'][i]; return '<div class="' + (i === 0 ? 'on' : '') + '" onclick="home27.go(\'' + pg + '\')">' + svg(IC[n[0]], 30, 1.8) + n[1] + '</div>'; }).join('') + '</div></div>';
     ov.innerHTML = h;
-  }
-  var DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-  function nextRow(nx) {
-    var bk = document.getElementById('booking-btn-home'), url = bk && bk.href && bk.getAttribute('href');
-    if (nx && nx.date) {
-      var d = new Date(nx.date + 'T12:00:00'), dd = d.getDate() + '/' + (d.getMonth() + 1);
-      return '<div class="h27-row" onclick="home27.go(\'lessons\')"><div class="h27-ic">📅</div><div class="h27-rt"><b>השיעור הבא שלי</b><div>יום ' + DAYS[d.getDay()] + ' · ' + dd + (nx.time ? ' · ' + nx.time : '') + '</div></div><span class="h27-ch">‹</span></div>';
-    }
-    return '<div class="h27-row" onclick="' + (url ? 'window.open(\'' + url + '\',\'_blank\')' : '') + '"><div class="h27-ic">📅</div><div class="h27-rt"><b>השיעור הבא שלי</b><div>עוד לא נקבע · לחץ לקביעת שיעור</div></div><span class="h27-ch">‹</span></div>';
   }
   window.home27 = {
     preview: function () {
