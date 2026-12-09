@@ -20,8 +20,8 @@
 
   var css = document.createElement('style');
   css.textContent = [
-    '.h27-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;display:flex;justify-content:center;overflow:auto}',
-    '.h27{background:#faf6ef radial-gradient(circle at 0 0,#fff4d6 0,rgba(255,244,214,0) 45%);width:100%;max-width:430px;min-height:100%;direction:rtl;font-family:Heebo,sans-serif;padding:0 20px 100px;box-sizing:border-box;position:relative;color:#111}',
+    '.h27-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;display:flex;justify-content:center;align-items:flex-start;overflow:auto}',
+    '.h27{background:radial-gradient(circle at 0 0,#fff4d6 0,rgba(255,244,214,0) 45%),#faf6ef;width:100%;max-width:430px;min-height:100vh;direction:rtl;font-family:Heebo,sans-serif;padding:0 20px 100px;box-sizing:border-box;position:relative;color:#111}',
     '.h27-adm{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}',
     '.h27-adm select{border:1.5px solid #d1d5db;border-radius:8px;padding:5px;font:600 12px Heebo;max-width:55%}',
     '.h27-x{background:#111;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:700 12px Heebo;cursor:pointer}',
