@@ -91,6 +91,11 @@
     '.h27.web .h27-go{font-size:clamp(18px,2.6vh,22px);padding:clamp(12px,2vh,17px);min-width:0;width:100%}',
     '.h27.web h2{font-size:clamp(20px,3vh,26px);margin:0 0 10px}.h27.web .h27-tl{gap:16px}.h27.web .h27-t{min-height:clamp(110px,18vh,160px);padding:12px}.h27.web .h27-t svg:not(.x){width:clamp(46px,7vh,66px);height:auto}',
     '.h27.web .h27-row{padding:clamp(12px,2vh,18px) 18px;margin-top:14px}.h27.web .h27-rt b{font-size:clamp(18px,2.6vh,22px)}.h27.web .h27-rt div{font-size:clamp(14px,2.2vh,18px)}',
+    '.h27.web .h27-g{grid-template-columns:repeat(4,1fr);grid-template-areas:none;gap:16px;max-width:1000px;align-items:stretch}',
+    '.h27.web .h27-hero,.h27.web .h27-task,.h27.web .h27-tiles h2{grid-area:auto;grid-column:1/-1}',
+    '.h27.web .h27-tiles,.h27.web .h27-tl,.h27.web .h27-rows{display:contents}',
+    '.h27.web .h27-row{flex-direction:column;text-align:center;justify-content:center;margin-top:0;gap:6px}.h27.web .h27-rt{text-align:center;flex:none}.h27.web .h27-ch{display:none}',
+    '.h27.web .h27-t,.h27.web .h27-row{animation:h27up .7s .5s cubic-bezier(.2,.8,.3,1) backwards}.h27.web .h27-t:nth-child(2){animation-delay:.58s}.h27.web .h27-row:nth-child(1){animation-delay:.66s}.h27.web .h27-row:nth-child(2){animation-delay:.74s}',
     /* הנפשה בסגנון פלאש */
     '@keyframes h27up{0%{opacity:0;transform:translateY(28px) scale(.95)}60%{opacity:1;transform:translateY(-5px) scale(1.01)}100%{opacity:1;transform:none}}',
     '@keyframes h27fill{from{width:0}}@keyframes h27wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(18deg)}20%,40%{transform:rotate(-10deg)}}',
