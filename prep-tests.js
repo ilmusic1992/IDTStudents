@@ -65,7 +65,7 @@
 
   var css = document.createElement('style');
   css.textContent = [
-    '#calc-prep{overflow-y:auto}',
+    '#calc-ptest{overflow-y:auto}',
     '.pt-wrap{max-width:640px;margin:0 auto;padding:18px 16px 60px}',
     '.pt-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}',
     '.pt-back{background:none;border:0;font-size:30px;color:#8a6d2f;cursor:pointer;padding:0 6px;font-family:inherit;line-height:1}',
@@ -100,8 +100,8 @@
   document.head.appendChild(css);
 
   function ensureScreen() {
-    var el = $('calc-prep'); if (el) return el;
-    el = document.createElement('div'); el.id = 'calc-prep'; el.className = 'calc-screen';
+    var el = $('calc-ptest'); if (el) return el;
+    el = document.createElement('div'); el.id = 'calc-ptest'; el.className = 'calc-screen';
     el.innerHTML = '<div class="pt-wrap" id="pt-body"></div>';
     document.body.appendChild(el); return el;
   }
@@ -121,7 +121,7 @@
     intro();
   }
   function close() {
-    var el = $('calc-prep'); if (el) el.classList.remove('active');
+    var el = $('calc-ptest'); if (el) el.classList.remove('active');
     try { window.showPage('extensions'); } catch (e) { }
   }
   function intro() {
@@ -137,7 +137,7 @@
     o.forEach(function (k, p) { h += '<div class="pt-ans' + (S.ans[S.i] === k ? ' sel' : '') + '" onclick="prepTests.pick(' + k + ')"><i>' + LET[p] + '</i><span>' + E(q.a[k]) + '</span></div>'; });
     h += '<div class="pt-row">' + (S.i > 0 ? '<button class="pt-btn l" onclick="prepTests.prev()">הקודמת</button>' : '') +
       '<button class="pt-btn" id="pt-next" onclick="prepTests.next()"' + (S.ans[S.i] == null ? ' disabled' : '') + '>' + (S.i === n - 1 ? 'סיום ושליחה' : 'הבאה') + '</button></div></div>';
-    body().innerHTML = h; $('calc-prep').scrollTop = 0;
+    body().innerHTML = h; $('calc-ptest').scrollTop = 0;
   }
   function pick(k) { S.ans[S.i] = k; question(); }
   function prev() { if (S.i > 0) { S.i--; question(); } }
@@ -179,7 +179,7 @@
       h += '<div class="pt-card"><p class="pt-p">התשובות הנכונות יוצגו במבחן הסיום, אחרי שתלמדו את החומר, כדי שתוכלו לראות כמה התקדמתם.</p></div>';
     }
     h += '<button class="pt-btn" onclick="prepTests.close()">חזרה לכלים</button>';
-    body().innerHTML = h; $('calc-prep').scrollTop = 0;
+    body().innerHTML = h; $('calc-ptest').scrollTop = 0;
     if (S.w === 'post') {
       try {
         db.collection('quizAttempts').where('studentId', '==', m.id).get().then(function (snap) {
