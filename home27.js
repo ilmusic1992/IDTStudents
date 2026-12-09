@@ -196,7 +196,86 @@
     '@media (min-width:900px){' + T + '.ext-grid{grid-template-columns:repeat(4,1fr);gap:18px}}',
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(function (i) { return T + '.ext-card:nth-child(' + i + '){animation-delay:' + (i * 0.04).toFixed(2) + 's}'; }).join('')
   ].join('');
-  function applyTheme() { var on = window.isAdmin || window.T27_ALL; document.documentElement.classList.toggle('t27', !!on); document.body.classList.toggle('t27', !!on); if (on) decorateTools(); }
+  /* ───── סבב 2: אייקוני מדליון יוקרתיים, פריסת כלים, לוגו, קישור חדש ───── */
+  var GL = {
+    book: '<path d="M4 7c4-1.5 8-1 12 1.5 4-2.5 8-3 12-1.5v17c-4-1.5-8-1-12 1.5-4-2.5-8-3-12-1.5z"/><path d="M16 8.5V26"/><path d="M20 8v8l2.5-2 2.5 2V7.2" fill="url(#t27gold)" stroke="none"/>',
+    candles: '<rect x="6.5" y="12" width="4" height="9" rx="1"/><path d="M8.5 8v4M8.5 21v3"/><rect x="14" y="8" width="4" height="12" rx="1"/><path d="M16 4.5V8M16 20v4"/><rect x="21.5" y="5" width="4" height="10" rx="1"/><path d="M23.5 2.5V5M23.5 15v3"/><path d="M3.5 25c7 2.5 14-4 25-11"/>',
+    video: '<rect x="4.5" y="10.5" width="18" height="14" rx="3"/><path d="M9 7.5h15.5A3 3 0 0127.5 10.5V20"/><path d="M12.5 14.5l6 3.5-6 3.5z" fill="url(#t27gold)" stroke="none"/>',
+    head: '<path d="M10.5 28v-4.5C7 22 5 18.5 5 14.5 5 8.5 9.8 4 16 4s11 4.2 11 9.6c0 3.2-1.4 5.5-3.2 7V28z"/><path d="M20.5 9l-2.6 6.2-6.3 2.6 2.6-6.2z"/><circle cx="16.2" cy="13.4" r="1" fill="url(#t27gold)" stroke="none"/>',
+    fork: '<circle cx="6.5" cy="16" r="2.4"/><path d="M8.9 16C15 16 14 8 21 8h5.5M23.5 5.3L26.5 8l-3 2.7"/><path d="M8.9 16C15 16 14 24 21 24h5.5M23.5 21.3L26.5 24l-3 2.7"/>',
+    ruler: '<path d="M4.5 21.5L19 7l5.5 5.5L10 27z"/><path d="M9 17.5l2.6 2.6M12 14.5l2 2M15 11.5l2.6 2.6"/><path d="M22 21l5 5M27 21l-5 5"/>',
+    squares: '<rect x="6" y="5" width="8.5" height="8.5" rx="2.2" fill="url(#t27gold)" stroke="none"/><rect x="6" y="18.5" width="8.5" height="8.5" rx="2.2" fill="url(#t27gold)" stroke="none"/><path d="M3.5 16h25"/><path d="M23 12.5V5M20.3 7.7L23 5l2.7 2.7"/><path d="M23 19.5V27M20.3 24.3L23 27l2.7-2.7"/>',
+    calendar: '<rect x="4.5" y="7" width="23" height="20" rx="4.5"/><path d="M10.5 4v5M21.5 4v5"/><circle cx="16" cy="18.5" r="4.5"/><circle cx="16" cy="18.5" r="1.9" fill="url(#t27gold)" stroke="none"/>',
+    list: '<rect x="5" y="4" width="22" height="24" rx="4.5"/><circle cx="10.5" cy="10" r="1.7"/><circle cx="10.5" cy="16" r="1.7" fill="url(#t27gold)" stroke="none"/><circle cx="10.5" cy="22" r="1.7"/><path d="M15 10h8M15 16h8M15 22h8"/>',
+    clip: '<rect x="6" y="7" width="20" height="21" rx="3.5"/><path d="M12 7V5.6A1.6 1.6 0 0113.6 4h4.8A1.6 1.6 0 0120 5.6V7"/><path d="M10.2 14.2l1.8 1.8 3.2-3.4M10.2 21.2l1.8 1.8 3.2-3.4"/><path d="M18.5 14.5h4.5M18.5 21.5h4.5"/>',
+    shield: '<path d="M16 3.5l10 3.6v8c0 6-4.4 10.4-10 12.4C10.4 25.5 6 21.1 6 15.1v-8z"/><path d="M10.5 19.5l4-4 3 2.5 5-5.5"/><path d="M20 12.5h3v3"/>',
+    bars: '<rect x="5.5" y="8" width="5" height="15" rx="1.2" fill="url(#t27gold)" stroke="none"/><rect x="13.5" y="8" width="5" height="15" rx="1.2" fill="url(#t27gold)" stroke="none"/><rect x="21.5" y="8" width="5" height="15" rx="1.2" fill="url(#t27gold)" stroke="none"/><path d="M3.5 26.5h25"/>',
+    jr: '<path d="M2.5 8c4-1.6 8-1.2 12 1.4v16.2c-4-1.8-8-1.4-12-.2z"/><path d="M29.5 8c-4-1.6-8-1.2-12 1.4v16.2c4-1.8 8-1.4 12-.2z"/><path d="M24.5 17.5a3.6 3.6 0 11-1.2-2.6"/><path d="M23.4 12.6v2.7h2.7"/>'
+  };
+  var GK = { 'מבוא': 'book', 'אינדיקטורים': 'candles', 'ספריית': 'video', 'מנטלי': 'head', 'חלופית': 'fork', 'נקודות': 'ruler', 'טבלת': 'squares', 'יעד': 'calendar', 'תיאום': 'list', 'מבחן': 'clip', 'שרידות': 'shield', 'עקביות': 'bars', 'בקטסט': 'jr' };
+  function medal(k) {
+    return '<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30.4" fill="url(#t27bg)"/><circle cx="32" cy="32" r="30.4" stroke="url(#t27gold)" stroke-width="1.7"/><circle cx="32" cy="32" r="27.4" stroke="url(#t27gold)" stroke-width=".6" opacity=".55"/>' +
+      '<g transform="translate(16 16)" stroke="url(#t27gold)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + (GL[k] || GL.book) + '</g>' +
+      '<ellipse cx="22" cy="13" rx="15" ry="7" transform="rotate(-24 22 13)" fill="url(#t27gloss)"/></svg>';
+  }
+  function ensureDefs() {
+    if (document.getElementById('t27defs')) return;
+    var d = document.createElement('div'); d.id = 't27defs'; d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    d.innerHTML = '<svg width="0" height="0"><defs><radialGradient id="t27bg" cx=".35" cy=".25" r=".95"><stop offset="0" stop-color="#17643f"/><stop offset=".55" stop-color="#0b3a27"/><stop offset="1" stop-color="#04201a"/></radialGradient><linearGradient id="t27gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbeec2"/><stop offset=".5" stop-color="#d4b06a"/><stop offset="1" stop-color="#f3dea0"/></linearGradient><linearGradient id="t27gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>';
+    document.body.appendChild(d);
+  }
+  var EXT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>';
+  function decorateTools2() {
+    var p = document.getElementById('page-extensions'); if (!p) return;
+    ensureDefs();
+    [].forEach.call(p.querySelectorAll('.ext-card'), function (c) {
+      if (c.dataset.t27 === '2') return;
+      var ic = c.querySelector('.ext-icon'), nm = (c.querySelector('.ext-name') || c).innerText || ''; if (!ic) return;
+      var k = 'book'; Object.keys(GK).some(function (x) { if (nm.indexOf(x) > -1) { k = GK[x]; return true; } });
+      ic.innerHTML = medal(k); ic.classList.add('t27i'); c.dataset.t27 = '2';
+    });
+    var pc = p.querySelector('.page-content');
+    if (pc && !pc.querySelector('.t27-tools') && pc.querySelector('.ext-grid')) {
+      var kids = [].slice.call(pc.children), secs = [], cur = null;
+      kids.forEach(function (e) { if (e.classList.contains('section-title')) { cur = [e]; secs.push(cur); } else if (cur) cur.push(e); });
+      if (secs.length >= 3) {
+        var wrap = document.createElement('div'); wrap.className = 't27-tools';
+        var cols = ['t27-main', 't27-contact', 't27-ext'].map(function (cl) { var d = document.createElement('div'); d.className = cl; return d; });
+        secs.forEach(function (s, i) { var col = i === 0 ? cols[0] : i === 1 ? cols[1] : cols[2]; s.forEach(function (e) { col.appendChild(e); }); });
+        wrap.appendChild(cols[1]); wrap.appendChild(cols[0]); wrap.appendChild(cols[2]);
+        pc.insertBefore(wrap, pc.firstChild);
+      }
+    }
+    if (!p.querySelector('a[href*="tracktrade"]')) {
+      var tz = [].filter.call(p.querySelectorAll('a.link-btn'), function (a) { return /tradezella/i.test(a.href); })[0];
+      if (tz) { var n = tz.cloneNode(true); n.href = 'https://www.tracktrade.org/he'; n.dataset.t27 = '1'; n.childNodes[0].nodeValue = 'TrackTrade '; tz.parentNode.insertBefore(n, tz.nextSibling); }
+    }
+  }
+  css2.textContent += [
+    /* לוגו שקוף וגדול */
+    '.t27 .app-header>img{mix-blend-mode:multiply;height:46px !important;width:auto !important;max-width:none !important;background:transparent !important;object-fit:contain}',
+    '@media (min-width:900px){.t27 .app-header>img{height:62px !important}}',
+    /* תמונת הכרטיס */
+    '.h27-hero .img{background:url(home-hero-new.jpg?v=1) 36% 50%/cover no-repeat !important}',
+    /* מדליונים */
+    T + '.ext-icon.t27i{width:64px !important;height:64px !important;border:0 !important;background:none !important;box-shadow:none !important;border-radius:0 !important;filter:drop-shadow(0 8px 10px rgba(4,32,26,.35));transition:transform .4s cubic-bezier(.2,1.4,.4,1),filter .4s}',
+    T + '.ext-card:hover .ext-icon.t27i{transform:translateY(-2px) scale(1.1) rotate(-5deg);filter:drop-shadow(0 12px 14px rgba(4,32,26,.45)) drop-shadow(0 0 8px rgba(212,176,106,.55))}',
+    /* פריסת עמוד כלים */
+    T + '.t27-tools{display:block}',
+    T + '.t27-contact .link-btn,' + T + '.t27-ext .link-btn{display:flex !important;width:100% !important;justify-content:center;margin:0 0 8px 0;padding:9px 14px;font-size:13px;box-sizing:border-box}',
+    T + '.link-section-title{font-size:11px;letter-spacing:.2em;color:#8a6d2f;font-weight:600;margin:12px 0 8px !important;text-align:center;text-transform:uppercase}',
+    '@media (min-width:900px){',
+    T + '.page-content{max-width:1240px;padding-top:0 !important}',
+    T + '.t27-tools{display:grid;grid-template-columns:230px 1fr 230px;gap:28px;align-items:start}',
+    T + '.t27-main .ext-grid{grid-template-columns:repeat(4,1fr);gap:12px}',
+    T + '.ext-card{padding:14px 8px 12px;gap:8px}',
+    T + '.ext-icon.t27i{width:56px !important;height:56px !important}',
+    T + '.ext-name{font-size:14px}',
+    T + '.section-title{margin:6px 0 12px;letter-spacing:.2em}',
+    T + '.t27-contact,' + T + '.t27-ext{max-height:calc(100vh - 130px);overflow:hidden}',
+    '}'
+  ].join('');
+  function applyTheme() { var on = window.isAdmin || window.T27_ALL; document.documentElement.classList.toggle('t27', !!on); document.body.classList.toggle('t27', !!on); if (on) { decorateTools(); decorateTools2(); } }
   setInterval(applyTheme, 1500); applyTheme();
 
   function nextTopic(s) {
