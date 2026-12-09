@@ -276,6 +276,18 @@
     '}'
   ].join('');
   function applyTheme() { var on = window.isAdmin || window.T27_ALL; document.documentElement.classList.toggle('t27', !!on); document.body.classList.toggle('t27', !!on); if (on) { decorateTools(); decorateTools2(); } }
+  function clearLogo() {
+    try {
+      var i = document.querySelector('.app-header>img'); if (!i || i.getAttribute('data-clr') || !i.complete || !i.naturalWidth) return;
+      i.setAttribute('data-clr', '1');
+      var c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+      var x = c.getContext('2d'); x.drawImage(i, 0, 0);
+      var d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+      for (var k = 0; k < p.length; k += 4) { var m = Math.min(p[k], p[k + 1], p[k + 2]); if (m > 235) p[k + 3] = 0; else if (m > 190) p[k + 3] = Math.round(p[k + 3] * (235 - m) / 45); }
+      x.putImageData(d, 0, 0); i.src = c.toDataURL('image/png'); i.style.mixBlendMode = 'normal';
+    } catch (e) {}
+  }
+  setInterval(function () { if (window.isAdmin || window.T27_ALL) clearLogo(); }, 1500);
   setInterval(applyTheme, 1500); applyTheme();
 
   function nextTopic(s) {
