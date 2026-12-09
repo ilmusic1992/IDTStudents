@@ -66,7 +66,7 @@
   var css = document.createElement('style');
   css.textContent = [
     '#calc-ptest{overflow-y:auto}',
-    '.pt-wrap{max-width:640px;margin:0 auto;padding:18px 16px 60px}',
+    '.pt-wrap{width:100%;max-width:640px;margin:0 auto;padding:18px 16px 60px;box-sizing:border-box}',
     '.pt-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}',
     '.pt-back{background:none;border:0;font-size:30px;color:#8a6d2f;cursor:pointer;padding:0 6px;font-family:inherit;line-height:1}',
     '.pt-ht{font-size:15px;font-weight:800;color:#0b3a27;flex:1}',
@@ -117,11 +117,14 @@
     var el = ensureScreen(); var t = T[which]; if (!t) return;
     S = { w: which, i: 0, ans: [], order: t.q.map(function (q) { return shuffle(q.a.map(function (_, k) { return k; })); }) };
     [].forEach.call(document.querySelectorAll('.calc-screen.active'), function (x) { x.classList.remove('active'); });
+    var ap = $('app-screen'); if (ap) ap.style.display = 'none';
     el.classList.add('active'); el.scrollTop = 0; window.scrollTo(0, 0);
     intro();
   }
   function close() {
     var el = $('calc-ptest'); if (el) el.classList.remove('active');
+    var ap = $('app-screen'); if (ap) ap.style.display = '';
+    window.scrollTo(0, 0);
     try { window.showPage('extensions'); } catch (e) { }
   }
   function intro() {
