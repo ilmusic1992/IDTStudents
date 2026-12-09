@@ -106,7 +106,32 @@
     document.body.appendChild(el); return el;
   }
   function body() { return $('pt-body'); }
-  function head(t) { return '<div class="pt-head"><button class="pt-back" onclick="prepTests.close()">›</button><div class="pt-ht">' + E(t) + '</div></div>'; }
+  var V = 'hub';
+  function back() { if (V === 'hub') close(); else hub(); }
+  function show() {
+    var el = ensureScreen();
+    [].forEach.call(document.querySelectorAll('.calc-screen.active'), function (x) { x.classList.remove('active'); });
+    var ap = $('app-screen'); if (ap) ap.style.display = 'none';
+    el.classList.add('active'); el.scrollTop = 0; window.scrollTo(0, 0); return el;
+  }
+  function hub() {
+    V = 'hub'; show();
+    var items = [
+      ['מבחן מכינה', 'מבחן פתיחה · 20 שאלות. בודק מאיפה מתחילים.', "prepTests.open('pre')"],
+      ['מבחן סוף מכינה', 'מבחן סיום · 20 שאלות. מראה כמה התקדמתם מאז הפתיחה.', "prepTests.open('post')"]
+    ];
+    if (window.isAdmin) items.unshift(['מבחן רמה | מכינה לקורס חוזים', 'המבחן הקיים (ללא שינוי).', 'prepTests.level()']);
+    var h = head('מבחנים', 1) + '<div class="pt-card"><h1 class="pt-h1">מכינה לקורס חוזים עתידיים</h1><p class="pt-p">בחרו מבחן.</p></div>';
+    items.forEach(function (x) { h += '<div class="pt-card" style="cursor:pointer" onclick="' + x[2] + '"><div style="font-size:17px;font-weight:800;color:#0b3a27">' + E(x[0]) + '</div><p class="pt-p" style="margin-top:4px">' + E(x[1]) + '</p></div>'; });
+    if (window.isAdmin) h += '<button class="pt-btn l" onclick="prepTests.admin()">תוצאות התלמידים (מנהל)</button>';
+    body().innerHTML = h;
+  }
+  function level() {
+    var el = $('calc-ptest'); if (el) el.classList.remove('active');
+    var ap = $('app-screen'); if (ap) ap.style.display = '';
+    try { window.showCalc('leveltest'); } catch (e) { }
+  }
+  function head(t, top) { return '<div class="pt-head"><button class="pt-back" onclick="prepTests.back()">›</button><div class="pt-ht">' + E(t) + '</div></div>'; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function me() {
     var u = window.currentUser || {}; var s = (window.allStudents || []).filter(function (x) { return x.id === u.uid; })[0];
@@ -114,12 +139,9 @@
   }
 
   function open(which) {
-    var el = ensureScreen(); var t = T[which]; if (!t) return;
+    var t = T[which]; if (!t) return; V = 'sub';
     S = { w: which, i: 0, ans: [], order: t.q.map(function (q) { return shuffle(q.a.map(function (_, k) { return k; })); }) };
-    [].forEach.call(document.querySelectorAll('.calc-screen.active'), function (x) { x.classList.remove('active'); });
-    var ap = $('app-screen'); if (ap) ap.style.display = 'none';
-    el.classList.add('active'); el.scrollTop = 0; window.scrollTo(0, 0);
-    intro();
+    show(); intro();
   }
   function close() {
     var el = $('calc-ptest'); if (el) el.classList.remove('active');
@@ -181,7 +203,7 @@
     } else {
       h += '<div class="pt-card"><p class="pt-p">התשובות הנכונות יוצגו במבחן הסיום, אחרי שתלמדו את החומר, כדי שתוכלו לראות כמה התקדמתם.</p></div>';
     }
-    h += '<button class="pt-btn" onclick="prepTests.close()">חזרה לכלים</button>';
+    h += '<button class="pt-btn" onclick="prepTests.hub()">חזרה למבחנים</button>';
     body().innerHTML = h; $('calc-ptest').scrollTop = 0;
     if (S.w === 'post') {
       try {
@@ -195,7 +217,7 @@
     }
   }
   function admin() {
-    var el = body(); el.innerHTML = head('תוצאות התלמידים · מכינה') + '<div class="pt-card" id="pt-adm">טוען…</div>';
+    V = 'sub'; var el = body(); el.innerHTML = head('תוצאות התלמידים · מכינה') + '<div class="pt-card" id="pt-adm">טוען…</div>';
     var rows = [], left = 2;
     ['prep-pre', 'prep-post'].forEach(function (ty) {
       db.collection('quizAttempts').where('quizType', '==', ty).get().then(function (snap) {
@@ -210,7 +232,7 @@
       });
     });
   }
-  window.prepTests = { open: open, close: close, begin: begin, pick: pick, prev: prev, next: next, admin: admin, T: T };
+  window.prepTests = { hub: hub, back: back, level: level, open: open, close: close, begin: begin, pick: pick, prev: prev, next: next, admin: admin, T: T };
 
   /* כרטיסים בעמוד הכלים: משכפלים את כרטיס "מבחן רמה" בלי לגעת בו */
   function addCards() {
@@ -218,13 +240,12 @@
     var p = $('page-extensions'); if (!p) return;
     var grid = p.querySelector('.ext-grid'); if (!grid || grid.querySelector('[data-prep]')) return;
     var tpl = [].filter.call(grid.querySelectorAll('.ext-card'), function (c) { return /leveltest/.test(c.getAttribute('onclick') || ''); })[0]; if (!tpl) return;
-    [['post', 'מבחן סוף מכינה'], ['pre', 'מבחן מכינה']].forEach(function (x) {
-      var c = tpl.cloneNode(true); c.setAttribute('data-prep', x[0]); c.removeAttribute('data-t27');
-      c.setAttribute('onclick', "prepTests.open('" + x[0] + "')");
-      var nm = c.querySelector('.ext-name'); if (nm) nm.textContent = x[1];
-      var ic = c.querySelector('.ext-icon'); if (ic) { ic.classList.remove('t27i'); ic.innerHTML = ''; }
-      tpl.parentNode.insertBefore(c, tpl.nextSibling);
-    });
+    var c = tpl.cloneNode(true); c.setAttribute('data-prep', 'hub'); c.removeAttribute('data-t27');
+    c.setAttribute('onclick', 'prepTests.hub()');
+    var nm = c.querySelector('.ext-name'); if (nm) nm.textContent = 'מבחנים';
+    var ic = c.querySelector('.ext-icon'); if (ic) { ic.classList.remove('t27i'); ic.innerHTML = ''; }
+    tpl.parentNode.insertBefore(c, tpl.nextSibling);
+    tpl.style.display = 'none'; /* מבחן הרמה נשאר בקוד ללא שינוי ונפתח מתוך "מבחנים" */
   }
   setInterval(addCards, 1200);
 })();

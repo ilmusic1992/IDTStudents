@@ -213,7 +213,7 @@
     bars: '<rect x="4.5" y="21" width="5" height="6" rx="1.2" fill="url(#t27gold)" stroke="none"/><rect x="13.5" y="16" width="5" height="11" rx="1.2" fill="url(#t27gold)" stroke="none"/><rect x="22.5" y="10" width="5" height="17" rx="1.2" fill="url(#t27gold)" stroke="none"/><path d="M3 28.5h26"/><path d="M4 14.5l8-5 5 3.5 10-8M21.5 5h5.5v5.5"/>',
     jr: '<path d="M2.5 8c4-1.6 8-1.2 12 1.4v16.2c-4-1.8-8-1.4-12-.2z"/><path d="M29.5 8c-4-1.6-8-1.2-12 1.4v16.2c4-1.8 8-1.4 12-.2z"/><path d="M24.5 17.5a3.6 3.6 0 11-1.2-2.6"/><path d="M23.4 12.6v2.7h2.7"/>'
   };
-  var GK = { 'מבוא': 'book', 'אינדיקטורים': 'candles', 'ספריית': 'video', 'מנטלי': 'head', 'חלופית': 'fork', 'נקודות': 'ruler', 'טבלת': 'squares', 'יעד': 'calc', 'תיאום': 'list', 'מבחן': 'clip', 'שרידות': 'shield', 'עקביות': 'bars', 'בקטסט': 'jr' };
+  var GK = { 'מבוא': 'book', 'אינדיקטורים': 'candles', 'ספריית': 'video', 'מנטלי': 'head', 'חלופית': 'fork', 'נקודות': 'ruler', 'טבלת': 'squares', 'יעד': 'calc', 'תיאום': 'list', 'מבחן': 'clip', 'מבחנים': 'clip', 'שרידות': 'shield', 'עקביות': 'bars', 'בקטסט': 'jr' };
   function medal(k) {
     return '<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30.4" fill="url(#t27bg)"/><circle cx="32" cy="32" r="30.4" stroke="url(#t27gold)" stroke-width="1.7"/><circle cx="32" cy="32" r="27.4" stroke="url(#t27gold)" stroke-width=".6" opacity=".55"/>' +
       '<g transform="translate(16 16)" stroke="url(#t27gold)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + (GL[k] || GL.book) + '</g>' +
