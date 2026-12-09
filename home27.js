@@ -138,6 +138,8 @@
   ].join('');
   document.head.appendChild(css2);
 
+  window.T27_ALL = true;
+  css2.textContent += 'body.t27s #student-home,body.t27s .greeting-banner{display:none !important}.h27.live{min-height:0;padding:0 0 24px;background:none}.h27.live.web{padding:0 56px 12px}.h27-live .h27.live h1{margin-top:14px}';
   function applyTheme() { var on = window.isAdmin || window.T27_ALL; document.documentElement.classList.toggle('t27', !!on); document.body.classList.toggle('t27', !!on); }
   setInterval(applyTheme, 1500); applyTheme();
 
@@ -161,25 +163,44 @@
     return row(IC.cal, 'השיעור הבא שלי', 'עוד לא נקבע · לקביעת שיעור', url ? "window.open('" + url + "','_blank')" : '');
   }
 
-  function paint(s, tasks, count, nx) {
-    var c = C(), ov = document.getElementById('h27-ov'); if (!ov) return;
+  function paint(s, tasks, count, nx, host) {
+    var live = !!host, c = C(), ov = host || document.getElementById('h27-ov'); if (!ov) return;
     var total = parseInt(s.totalLessons) || 0, pct = total ? Math.min(100, Math.round(count / total * 100)) : 0;
     var nm = s.name || s.email || '', first = nm.split(' ')[0];
     var opts = (window.allStudents || []).filter(function (x) { return !x.archived; }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === s.id ? ' selected' : '') + '>' + c.E(window.adminName ? adminName(x) : x.name) + '</option>'; }).join('');
-    var web = home27.web != null ? home27.web : window.innerWidth >= 900;
-    var h = '<div class="h27' + (web ? ' web' : '') + '"><div class="h27-adm"><button class="h27-x" onclick="document.getElementById(\'h27-ov\').remove()">סגור תצוגה</button><span><button class="h27-x" style="background:' + (web ? '#9ca3af' : '#111') + '" onclick="home27.view(false)">📱 טלפון</button> <button class="h27-x" style="background:' + (web ? '#111' : '#9ca3af') + '" onclick="home27.view(true)">🖥 מחשב</button></span><select onchange="home27.open(this.value)">' + opts + '</select></div>' +
-      '<div class="h27-top"><div class="h27-logo"><b><i>I</i>DT</b><small>Itamar Day Trading</small></div><div class="h27-av">' + c.E(nm.charAt(0).toUpperCase()) + '</div></div>' +
+    var web = (!live && home27.web != null) ? home27.web : window.innerWidth >= 900;
+    var h = '<div class="h27' + (web ? ' web' : '') + (live ? ' live' : '') + '">' + (live ? '' : '<div class="h27-adm"><button class="h27-x" onclick="document.getElementById(\'h27-ov\').remove()">סגור תצוגה</button><span><button class="h27-x" style="background:' + (web ? '#9ca3af' : '#111') + '" onclick="home27.view(false)">📱 טלפון</button> <button class="h27-x" style="background:' + (web ? '#111' : '#9ca3af') + '" onclick="home27.view(true)">🖥 מחשב</button></span><select onchange="home27.open(this.value)">' + opts + '</select></div>' +
+      '<div class="h27-top"><div class="h27-logo"><b><i>I</i>DT</b><small>Itamar Day Trading</small></div><div class="h27-av">' + c.E(nm.charAt(0).toUpperCase()) + '</div></div>') +
       '<h1>טוב שחזרת, ' + c.E(first) + ' <span style="font-size:30px">👋</span></h1><div class="sub">ממשיכים מאיפה שעצרת</div>' +
       '<div class="h27-g"><div class="h27-hero"><div class="tx"><small>השיעור שלך</small><div class="tt">' + c.E(nextTopic(s)) + '</div>' + (total ? '<div class="ln">שיעור ' + Math.min(count + 1, total) + ' מתוך ' + total + '</div>' : '') + '<div class="h27-pg"><i style="width:' + pct + '%"></i></div><button class="h27-go" onclick="home27.go(\'lessons\')">המשך לשיעור</button></div><div class="img"></div></div>';
     if (tasks) h += '<div class="h27-task"><b>🎯 המשימה שלי השבוע</b><div>' + c.E(tasks.task) + '</div></div>';
     h += '<div class="h27-tiles"><h2>מה בא לך לתרגל?</h2><div class="h27-tl">' +
-      '<div class="h27-t" style="background:linear-gradient(135deg,#e3efe2,#f3f8f1)" onclick="home27.bt()">' + CANDLES + '<b>בקטסט</b><span>תרגול על הגרף</span></div>' +
+      '<div class="h27-t" style="background:linear-gradient(135deg,#e3efe2,#f3f8f1)" onclick="home27.bt()">' + CANDLES + '<b>בקטסט</b><span>' + (live ? 'בקרוב' : 'תרגול על הגרף') + '</span></div>' +
       '<div class="h27-t" style="background:linear-gradient(135deg,#f4ead3,#fbf6ea)" onclick="home27.milon()">' + BOOKM + '<b>מילון המושגים</b><span>כל המושגים במקום אחד</span></div>' +
       '<div class="h27-t" style="background:linear-gradient(135deg,#e8eefb,#f4f7fd)" onclick="home27.calc()">' + CALC + '<b>מחשבון יעד</b><span>תוכנית סיכון ברורה</span></div></div></div>' +
       '<div class="h27-rows">' + nextRow(nx) + row(IC.notes, 'השיעורים שלי', 'סיכומים ומשימות', "home27.go('lessons')") + row(IC.journal, 'יומן מסחר', 'תיעוד עסקאות', "home27.go('trading')") + '</div></div>' +
-      '<div class="h27-nav">' + [['home', 'בית'], ['book', 'שיעורים'], ['chart', 'מסחר'], ['grid', 'כלים']].map(function (n, i) { var pg = ['home', 'lessons', 'trading', 'extensions'][i]; return '<div class="' + (i === 0 ? 'on' : '') + '" onclick="home27.go(\'' + pg + '\')">' + svg(IC[n[0]], 30, 1.8) + n[1] + '</div>'; }).join('') + '</div></div>';
+      (live ? '' : '<div class="h27-nav">' + [['home', 'בית'], ['book', 'שיעורים'], ['chart', 'מסחר'], ['grid', 'כלים']].map(function (n, i) { var pg = ['home', 'lessons', 'trading', 'extensions'][i]; return '<div class="' + (i === 0 ? 'on' : '') + '" onclick="home27.go(\'' + pg + '\')">' + svg(IC[n[0]], 30, 1.8) + n[1] + '</div>'; }).join('') + '</div>') + '</div>';
     ov.innerHTML = h;
   }
+
+  /* ───── הפעלה לתלמידים: עמוד הבית החדש בתוך האתר ───── */
+  var LV = {};
+  function liveStudent() {
+    if (window.isAdmin || !window.currentUser || !window.lesson1 || !window.lesson1.C) return;
+    var sh = document.getElementById('student-home'); if (!sh || document.getElementById('h27-live')) return;
+    var host = document.createElement('div'); host.id = 'h27-live'; sh.parentNode.insertBefore(host, sh);
+    document.body.classList.add('t27s');
+    var uid = currentUser.uid;
+    db.collection('users').doc(uid).get().then(function (d) { LV.s = Object.assign({ id: uid }, d.exists ? d.data() : {}); repaint(); });
+    db.collection('lessons').where('studentId', '==', uid).onSnapshot(function (snap) {
+      var arr = [], fut = [], td = new Date().toISOString().slice(0, 10);
+      snap.forEach(function (x) { var l = x.data(); if (l.task && (l.date || '') <= td) arr.push(l); if ((l.date || '') >= td) fut.push(l); });
+      arr.sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }); fut.sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
+      LV.t = arr[0]; LV.n = fut[0]; LV.c = snap.size; repaint();
+    });
+    window.addEventListener('resize', function () { clearTimeout(LV.tm); LV.tm = setTimeout(repaint, 150); });
+  }
+  function repaint() { var h = document.getElementById('h27-live'); if (h && LV.s) paint(LV.s, LV.t, LV.c + (parseInt(LV.s.lessonsOffset) || 0), LV.n, h); }
   window.home27 = {
     preview: function () {
       var l = (window.allStudents || []).filter(function (x) { return !x.archived; })[0]; if (!l) return;
@@ -201,15 +222,16 @@
     go: function (p) { openPage(p); },
     calc: function () { var o = document.getElementById('h27-ov'); if (o) o.remove(); var cards = [].slice.call(document.querySelectorAll('.ext-card,.ext-item,[class*=ext]')).filter(function (e) { return /מחשבון יעד/.test(e.innerText || ''); }); if (cards[0]) cards[0].click(); else { showPage('extensions'); } },
     milon: function () { window.open('milon/', '_blank'); },
-    bt: function () { var o = document.getElementById('h27-ov'); if (o) o.remove(); var cards = [].slice.call(document.querySelectorAll('.ext-card,.ext-item,[class*=ext]')).filter(function (e) { return /יומן בקטסט/.test(e.innerText || ''); }); if (cards[0]) cards[0].click(); else alert('הבקטסט עדיין לא פתוח לתלמידים'); }
+    bt: function () { if (!window.isAdmin) return; var o = document.getElementById('h27-ov'); if (o) o.remove(); var cards = [].slice.call(document.querySelectorAll('.ext-card,.ext-item,[class*=ext]')).filter(function (e) { return /יומן בקטסט/.test(e.innerText || ''); }); if (cards[0]) cards[0].click(); else alert('הבקטסט עדיין לא פתוח לתלמידים'); }
   };
 
   var tries = 0, tm = setInterval(function () {
     tries++;
+    try { liveStudent(); } catch (e) { console.warn('home27 live', e); }
     if (window.isAdmin && document.getElementById('l1-board') && !document.getElementById('h27-btn')) {
       var b = document.createElement('button'); b.id = 'h27-btn'; b.className = 'h27-pvb'; b.textContent = '👁 תצוגה מקדימה: עמוד בית חדש לתלמיד'; b.onclick = function () { window.home27.preview(); };
       var bd = document.getElementById('l1-board'); bd.parentNode.insertBefore(b, bd); clearInterval(tm);
     }
-    if (tries > 120) clearInterval(tm);
+    if (tries > 900) clearInterval(tm);
   }, 1000);
 })();
