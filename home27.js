@@ -140,7 +140,63 @@
 
   window.T27_ALL = true;
   css2.textContent += 'body.t27s #student-home,body.t27s .greeting-banner{display:none !important}.h27.live{min-height:0;padding:0 0 24px;background:none}.h27.live.web{padding:0 56px 12px}.h27-live .h27.live h1{margin-top:14px}';
-  function applyTheme() { var on = window.isAdmin || window.T27_ALL; document.documentElement.classList.toggle('t27', !!on); document.body.classList.toggle('t27', !!on); }
+  /* ───── הסרת רקעים לבנים + עמוד כלים יוקרתי ───── */
+  var gold = 'rgba(170,135,60,';
+  var TI = {
+    'מנטלי': '<path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/>',
+    'ספריית': '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/>',
+    'אינדיקטורים': '<path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/>',
+    'מבוא': IC.book,
+    'יעד': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+    'טבלת': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+    'נקודות': '<path d="M4 17L17 4l3 3L7 20z"/><path d="M8 13l2 2M11 10l2 2M14 7l2 2"/>',
+    'חלופית': '<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+    'עקביות': '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 01-4 4H4"/>',
+    'שרידות': '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+    'תיאום': '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/>',
+    'מבחן': '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',
+    'בקטסט': IC.journal
+  };
+  var EMO = /^[\s]*(?:[←-⯿️‍]|[\uD83C-\uD83E][\uDC00-\uDFFF])+\s*/;
+  function decorateTools() {
+    var p = document.getElementById('page-extensions'); if (!p) return;
+    [].forEach.call(p.querySelectorAll('.ext-card'), function (c) {
+      if (c.dataset.t27) return;
+      var ic = c.querySelector('.ext-icon'), nm = (c.querySelector('.ext-name') || c).innerText || ''; if (!ic) return;
+      var path = '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>';
+      Object.keys(TI).some(function (k) { if (nm.indexOf(k) > -1) { path = TI[k]; return true; } });
+      ic.innerHTML = svg(path, 26, 1.5); ic.classList.add('t27i'); c.dataset.t27 = '1';
+    });
+    [].forEach.call(p.querySelectorAll('.link-btn'), function (a) {
+      if (a.dataset.t27) return; a.dataset.t27 = '1';
+      if (!a.children.length) a.textContent = a.textContent.replace(EMO, '').trim();
+    });
+  }
+  var T = '.t27 #page-extensions ';
+  css2.textContent += [
+    '.t27 .screen,.t27 #app-screen,.t27 .page,.t27 .page-content,.t27 .app-header{background:transparent !important}',
+    '.t27 .card,.t27 .stat-card,.t27 .student-card,.t27 .trading-card,.t27 .lesson-card{background:rgba(255,255,255,.5) !important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.75) !important;box-shadow:0 8px 24px rgba(90,70,30,.06) !important}',
+    '.t27 .bottom-nav{background:rgba(250,246,239,.8) !important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}',
+    '.h27-row{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.8)}',
+    T + '.page-content{max-width:1000px;margin:0 auto}',
+    T + '.section-title{display:flex;align-items:center;gap:14px;font-size:12px;font-weight:600;letter-spacing:.28em;color:#8a6d2f;margin:34px 0 18px;text-transform:uppercase}',
+    T + '.section-title:before{content:"";flex:1;height:1px;background:linear-gradient(270deg,' + gold + '.5),transparent)}',
+    T + '.section-title:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,' + gold + '.5),transparent)}',
+    T + '.ext-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}',
+    T + '.ext-card{position:relative;display:flex !important;flex-direction:column;align-items:center;gap:14px;padding:26px 12px 22px;border-radius:22px;background:rgba(255,255,255,.42) !important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid ' + gold + '.22) !important;box-shadow:0 10px 30px rgba(90,70,30,.07);cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s,border-color .35s;animation:t27in .6s cubic-bezier(.2,.8,.3,1) backwards}',
+    T + '.ext-card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(90,70,30,.14);border-color:' + gold + '.6) !important}',
+    T + '.ext-card:active{transform:scale(.97)}',
+    T + '.ext-icon.t27i{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0;color:#1f5d3a;background:radial-gradient(circle at 30% 25%,#fff,#f3ead6);border:1px solid ' + gold + '.45);box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(90,70,30,.1);transition:transform .35s}',
+    T + '.ext-card:hover .ext-icon.t27i{transform:scale(1.08) rotate(-4deg)}',
+    T + '.ext-name{font-size:15px;font-weight:600;color:#26302a;letter-spacing:.2px;text-align:center;line-height:1.35}',
+    T + '.ext-card[style*="22, 163, 74"],' + T + '.ext-card[style*="--green"]{border-color:' + gold + '.75) !important;box-shadow:0 0 0 1px ' + gold + '.2),0 10px 30px rgba(90,70,30,.1)}',
+    T + '.ext-card[style*="22, 163, 74"]:after,' + T + '.ext-card[style*="--green"]:after{content:"";position:absolute;top:12px;left:12px;width:7px;height:7px;border-radius:50%;background:#b8923a;box-shadow:0 0 0 3px ' + gold + '.2)}',
+    T + '.link-btn{display:inline-flex !important;width:auto !important;align-items:center;margin:0 0 10px 10px;padding:11px 22px;border-radius:999px;background:rgba(255,255,255,.45) !important;border:1px solid ' + gold + '.25) !important;color:#26302a !important;font-weight:600;font-size:14px;box-shadow:none !important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:all .3s}',
+    T + '.link-btn:hover{border-color:' + gold + '.7) !important;transform:translateY(-2px);box-shadow:0 8px 20px rgba(90,70,30,.1) !important}',
+    '@media (min-width:900px){' + T + '.ext-grid{grid-template-columns:repeat(4,1fr);gap:18px}}',
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(function (i) { return T + '.ext-card:nth-child(' + i + '){animation-delay:' + (i * 0.04).toFixed(2) + 's}'; }).join('')
+  ].join('');
+  function applyTheme() { var on = window.isAdmin || window.T27_ALL; document.documentElement.classList.toggle('t27', !!on); document.body.classList.toggle('t27', !!on); if (on) decorateTools(); }
   setInterval(applyTheme, 1500); applyTheme();
 
   function nextTopic(s) {
