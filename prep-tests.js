@@ -191,32 +191,39 @@
     el.classList.add('active'); el.scrollTop = 0; window.scrollTo(0, 0); return el;
   }
   /* רשימת המבחנים בתפריט. כדי להוסיף מבחן חדש בהמשך: מוסיפים פריט כאן (ומבחן ב-T). */
-  function hubItems() {
-    var it = [];
-    if (window.isAdmin) it.push(['מבחן שוק ההון - נקודת פתיחה', 'מבחן הרמה הקיים (ללא שינוי).', 'prepTests.level()']);
-    it.push(['מכינה', 'מבחן פתיחה · 30 שאלות. בודק מאיפה מתחילים.', "prepTests.open('pre')"]);
-    it.push(['סוף מכינה', 'מבחן סיום · 30 שאלות. מראה כמה התקדמתם מאז הפתיחה.', "prepTests.open('post')"]);
-    return it;
+  var SEL = null; /* התלמיד שנבחר (מנהל) - נבחר פעם אחת בעמוד הראשי */
+  function item(t, fn) { return '<div class="pt-card" style="cursor:pointer;padding:22px 24px" onclick="' + fn + '"><div style="font-size:19px;font-weight:800;color:#0b3a27">' + E(t) + '</div></div>'; }
+  function needStu() {
+    if (!window.isAdmin || SEL) return false;
+    var s = document.querySelector('#pt-body .pt-sel'); if (s) { s.style.borderColor = '#b4452f'; s.focus(); }
+    return true;
   }
+  function pickSel(id) { var s2 = studs().filter(function (x) { return x.id === id; })[0]; SEL = id ? { id: id, name: s2 ? (s2.name || s2.email) : '' } : null; var s = document.querySelector('#pt-body .pt-sel'); if (s) s.style.borderColor = ''; }
   function hub() {
     V = 'hub'; show();
-    var h = head('מבחנים', 1) + '<div class="pt-card"><h1 class="pt-h1">מבחנים · מכינה לקורס חוזים עתידיים</h1><p class="pt-p">בחרו מבחן.</p></div>';
-    hubItems().forEach(function (x) { h += '<div class="pt-card" style="cursor:pointer" onclick="' + x[2] + '"><div style="font-size:17px;font-weight:800;color:#0b3a27">' + E(x[0]) + '</div><p class="pt-p" style="margin-top:4px">' + E(x[1]) + '</p></div>'; });
-    h += '<div class="pt-card" style="cursor:pointer" onclick="prepTests.course()"><div style="font-size:17px;font-weight:800;color:#0b3a27">שיעורי המכינה ותרגול פקודות</div><p class="pt-p" style="margin-top:4px">מבוא לשוק ההון, תרגול פקודות ותנועת מחיר ומבחן סיכום.</p></div>';
-    if (window.isAdmin) h += '<button class="pt-btn l" onclick="prepTests.admin()">תוצאות התלמידים (מנהל)</button>';
+    var h = head('מבחנים');
+    if (window.isAdmin) {
+      h += '<div class="pt-card"><p class="pt-p" style="font-weight:800;margin-bottom:8px">תלמיד</p>' + stuSelect('prepTests.pickSel(this.value)') + '</div>';
+    }
+    h += item('מבחן שוק ההון', 'prepTests.level()') + item('מכינה', 'prepTests.prep()') + item('תרגול פקודות', 'prepTests.course()');
+    if (window.isAdmin) h += '<button class="pt-btn l" onclick="prepTests.admin()">תוצאות</button>';
     body().innerHTML = h;
+    if (SEL) { var s = document.querySelector('#pt-body .pt-sel'); if (s) s.value = SEL.id; }
+  }
+  function prep() {
+    if (needStu()) return;
+    V = 'sub';
+    body().innerHTML = head('מכינה') + item('מבחן פתיחה', "prepTests.open('pre')") + item('מבחן סיום', "prepTests.open('post')");
   }
   function course() {
-    if (!window.isAdmin) { var m = me(); level2(m.id, m.name); return; }
-    V = 'sub';
-    body().innerHTML = head('שיעורי המכינה ותרגול פקודות') + '<div class="pt-card"><p class="pt-p">בחרו תלמיד, ונכנסים למכינה שלו.</p>' + stuSelect('prepTests.setCourseStu(this.value)') + '<button class="pt-btn" id="pt-go" disabled onclick="prepTests.goCourse()">כניסה למכינה</button></div>';
+    if (needStu()) return;
+    var m = window.isAdmin ? SEL : me();
+    level2(m.id, m.name, true);
   }
-  function setCourseStu(id) { var s2 = studs().filter(function (x) { return x.id === id; })[0]; S = S || {}; S.cid = id; S.cname = s2 ? (s2.name || s2.email) : ''; var b = $('pt-go'); if (b) b.disabled = !id; }
-  function goCourse() { if (S && S.cid) level2(S.cid, S.cname); }
-  function level2(id, name) {
+  function level2(id, name, practice) {
     var el = $('calc-ptest'); if (el) el.classList.remove('active');
     var ap = $('app-screen'); if (ap) ap.style.display = '';
-    try { window.ppEnter(id, name); } catch (e) { alert('לא ניתן לפתוח את המכינה: ' + e.message); }
+    try { window.ppEnter(id, name); if (practice) setTimeout(function () { try { window.ppOpenChapter('ch-practice'); } catch (e) { } }, 500); } catch (e) { alert('לא ניתן לפתוח את המכינה: ' + e.message); }
   }
   function studs() {
     return (window.allStudents || []).filter(function (x) { return !x.archived; }).slice().sort(function (a, b) { return String(a.name || a.email || '').localeCompare(String(b.name || b.email || ''), 'he'); });
@@ -227,9 +234,14 @@
     return h + '</select>';
   }
   function level() {
+    if (needStu()) return;
     var el = $('calc-ptest'); if (el) el.classList.remove('active');
     var ap = $('app-screen'); if (ap) ap.style.display = '';
-    try { window.showCalc('leveltest'); } catch (e) { }
+    try {
+      window.showCalc('leveltest');
+      if (window.isAdmin && SEL) { window.initLevelTest(); window.ltStartForStudent(SEL.id); window.ltBeginQuiz(); }
+      else { window.initLevelTest(); window.ltBeginQuiz(); }
+    } catch (e) { }
   }
   function head(t, top) { return '<div class="pt-head"><button class="pt-back" onclick="prepTests.back()">›</button><div class="pt-ht">' + E(t) + '</div></div>'; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -243,7 +255,8 @@
   function open(which) {
     var t = T[which]; if (!t) return; V = 'sub';
     S = { w: which, i: 0, ans: [], order: t.q.map(function (q) { return shuffle(q.a.map(function (_, k) { return k; })); }) };
-    show(); intro();
+    if (window.isAdmin && SEL) { S.sid = SEL.id; S.sname = SEL.name; }
+    show(); begin();
   }
   function close() {
     var el = $('calc-ptest'); if (el) el.classList.remove('active');
@@ -350,7 +363,7 @@
     h += '</div>';
     V = 'sub'; body().innerHTML = h; $('calc-ptest').scrollTop = 0;
   }
-  window.prepTests = { detail: detail, setStu: setStu, course: course, setCourseStu: setCourseStu, goCourse: goCourse, hub: hub, back: back, level: level, open: open, close: close, begin: begin, pick: pick, prev: prev, next: next, admin: admin, T: T };
+  window.prepTests = { detail: detail, setStu: setStu, course: course, pickSel: pickSel, prep: prep, hub: hub, back: back, level: level, open: open, close: close, begin: begin, pick: pick, prev: prev, next: next, admin: admin, T: T };
 
   /* כרטיסים בעמוד הכלים: משכפלים את כרטיס "מבחן רמה" בלי לגעת בו */
   function addCards() {
