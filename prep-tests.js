@@ -245,7 +245,7 @@
     var nm = c.querySelector('.ext-name'); if (nm) nm.textContent = 'מבחנים';
     var ic = c.querySelector('.ext-icon'); if (ic) { ic.classList.remove('t27i'); ic.innerHTML = ''; }
     tpl.parentNode.insertBefore(c, tpl.nextSibling);
-    tpl.style.display = 'none'; /* מבחן הרמה נשאר בקוד ללא שינוי ונפתח מתוך "מבחנים" */
+    tpl.style.setProperty('display', 'none', 'important'); /* מבחן הרמה נשאר בקוד ללא שינוי ונפתח מתוך "מבחנים" */
   }
   setInterval(addCards, 1200);
 })();
