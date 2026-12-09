@@ -339,7 +339,7 @@
   }
   function clearOne(i) {
     try {
-      if (i.getAttribute('data-clr') || !i.complete || !i.naturalWidth || i.naturalWidth > 400) return;
+      if (i.getAttribute('data-clr') || !i.complete || !i.naturalWidth || i.naturalWidth > 900) return;
       i.setAttribute('data-clr', '1');
       var c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
       var x = c.getContext('2d'); x.drawImage(i, 0, 0);
