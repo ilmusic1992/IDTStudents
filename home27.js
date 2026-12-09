@@ -13,11 +13,13 @@
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
     chev: '<path d="M15 5l-7 7 7 7"/>',
-    notes: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/>'
+    notes: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+    journal: '<path d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2z"/><path d="M5 18a2 2 0 012-2h12"/><path d="M9 8h6M9 11h4"/>'
   };
   var CANDLES = '<svg width="74" height="74" viewBox="0 0 80 80" fill="none" stroke="' + G + '" stroke-width="3" stroke-linecap="round"><rect x="10" y="34" width="12" height="20" rx="3"/><path d="M16 26v8M16 54v8"/><rect x="34" y="24" width="12" height="22" rx="3"/><path d="M40 14v10M40 46v8"/><rect x="58" y="10" width="12" height="20" rx="3"/><path d="M64 4v6M64 30v8"/><path d="M8 66c20 2 44-10 66-30" stroke="#c9a55a" stroke-width="2.5"/></svg>';
   var BOOKM = '<svg width="74" height="74" viewBox="0 0 80 80" fill="none" stroke="' + G + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14c10-4 24-3 34 4 10-7 24-8 34-4v46c-10-4-24-3-34 4-10-7-24-8-34-4z"/><path d="M40 18v46"/><path d="M52 40v22l6-5 6 5V36" fill="#d9b66a" stroke="#c9a55a"/></svg>';
 
+  var CALC = '<svg width="74" height="74" viewBox="0 0 80 80" fill="none" stroke="' + G + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="8" width="48" height="64" rx="8"/><rect x="24" y="16" width="32" height="14" rx="3"/><path d="M26 42h.01M40 42h.01M54 42h.01M26 52h.01M40 52h.01M54 52h.01M26 62h.01M40 62h.01M54 62h.01" stroke-width="5"/></svg>';
   var css = document.createElement('style');
   css.textContent = [
     '.h27-ov{position:fixed;inset:0;background:#f7f3ec url(home-bg.jpg?v=1) left top/cover no-repeat;z-index:9998;display:flex;justify-content:center;align-items:flex-start;overflow:auto}',
@@ -91,10 +93,13 @@
     '.h27.web .h27-go{font-size:clamp(18px,2.6vh,22px);padding:clamp(12px,2vh,17px);min-width:0;width:100%}',
     '.h27.web h2{font-size:clamp(20px,3vh,26px);margin:0 0 10px}.h27.web .h27-tl{gap:16px}.h27.web .h27-t{min-height:clamp(110px,18vh,160px);padding:12px}.h27.web .h27-t svg:not(.x){width:clamp(46px,7vh,66px);height:auto}',
     '.h27.web .h27-row{padding:clamp(12px,2vh,18px) 18px;margin-top:14px}.h27.web .h27-rt b{font-size:clamp(18px,2.6vh,22px)}.h27.web .h27-rt div{font-size:clamp(14px,2.2vh,18px)}',
-    '.h27.web .h27-g{grid-template-columns:repeat(4,1fr);grid-template-areas:none;gap:16px;max-width:1000px;align-items:stretch}',
+    '.h27-t:nth-child(3){grid-column:1/-1}.h27.web .h27-t:nth-child(3){grid-column:auto}',
+    '.h27.web .h27-hero{min-height:clamp(220px,30vh,300px)}',
+    '.h27.web .h27-g{grid-template-columns:repeat(3,1fr);grid-template-areas:none;gap:16px;max-width:1000px;align-items:stretch}',
     '.h27.web .h27-hero,.h27.web .h27-task,.h27.web .h27-tiles h2{grid-area:auto;grid-column:1/-1}',
     '.h27.web .h27-tiles,.h27.web .h27-tl,.h27.web .h27-rows{display:contents}',
-    '.h27.web .h27-row{flex-direction:column;text-align:center;justify-content:center;margin-top:0;gap:6px}.h27.web .h27-rt{text-align:center;flex:none}.h27.web .h27-ch{display:none}',
+    '.h27.web .h27-row{margin-top:0;gap:12px;padding:14px 16px}.h27.web .h27-rt b{font-size:clamp(17px,2.4vh,21px)}.h27.web .h27-rt div{font-size:clamp(13px,2vh,16px)}',
+    '.h27.web .h27-row:nth-child(3){animation-delay:.82s}.h27.web .h27-t:nth-child(3){animation-delay:.66s}',
     '.h27.web .h27-t,.h27.web .h27-row{animation:h27up .7s .5s cubic-bezier(.2,.8,.3,1) backwards}.h27.web .h27-t:nth-child(2){animation-delay:.58s}.h27.web .h27-row:nth-child(1){animation-delay:.66s}.h27.web .h27-row:nth-child(2){animation-delay:.74s}',
     /* הנפשה בסגנון פלאש */
     '@keyframes h27up{0%{opacity:0;transform:translateY(28px) scale(.95)}60%{opacity:1;transform:translateY(-5px) scale(1.01)}100%{opacity:1;transform:none}}',
@@ -168,8 +173,9 @@
     if (tasks) h += '<div class="h27-task"><b>🎯 המשימה שלי השבוע</b><div>' + c.E(tasks.task) + '</div></div>';
     h += '<div class="h27-tiles"><h2>מה בא לך לתרגל?</h2><div class="h27-tl">' +
       '<div class="h27-t" style="background:linear-gradient(135deg,#e3efe2,#f3f8f1)" onclick="home27.bt()">' + CANDLES + '<b>בקטסט</b><span>תרגול על הגרף</span></div>' +
-      '<div class="h27-t" style="background:linear-gradient(135deg,#f4ead3,#fbf6ea)" onclick="home27.milon()">' + BOOKM + '<b>מילון המושגים</b><span>כל המושגים במקום אחד</span></div></div></div>' +
-      '<div class="h27-rows">' + nextRow(nx) + row(IC.notes, 'השיעורים שלי', 'סיכומים ומשימות', "home27.go('lessons')") + '</div></div>' +
+      '<div class="h27-t" style="background:linear-gradient(135deg,#f4ead3,#fbf6ea)" onclick="home27.milon()">' + BOOKM + '<b>מילון המושגים</b><span>כל המושגים במקום אחד</span></div>' +
+      '<div class="h27-t" style="background:linear-gradient(135deg,#e8eefb,#f4f7fd)" onclick="home27.calc()">' + CALC + '<b>מחשבון יעד</b><span>תוכנית סיכון ברורה</span></div></div></div>' +
+      '<div class="h27-rows">' + nextRow(nx) + row(IC.notes, 'השיעורים שלי', 'סיכומים ומשימות', "home27.go('lessons')") + row(IC.journal, 'יומן מסחר', 'תיעוד עסקאות', "home27.go('trading')") + '</div></div>' +
       '<div class="h27-nav">' + [['home', 'בית'], ['book', 'שיעורים'], ['chart', 'מסחר'], ['grid', 'כלים']].map(function (n, i) { var pg = ['home', 'lessons', 'trading', 'extensions'][i]; return '<div class="' + (i === 0 ? 'on' : '') + '" onclick="home27.go(\'' + pg + '\')">' + svg(IC[n[0]], 30, 1.8) + n[1] + '</div>'; }).join('') + '</div></div>';
     ov.innerHTML = h;
   }
@@ -192,6 +198,7 @@
     web: null,
     view: function (w) { this.web = w; var s = document.querySelector('.h27-adm select'); if (s) this.open(s.value); },
     go: function (p) { openPage(p); },
+    calc: function () { var o = document.getElementById('h27-ov'); if (o) o.remove(); var cards = [].slice.call(document.querySelectorAll('.ext-card,.ext-item,[class*=ext]')).filter(function (e) { return /מחשבון יעד/.test(e.innerText || ''); }); if (cards[0]) cards[0].click(); else { showPage('extensions'); } },
     milon: function () { window.open('milon/', '_blank'); },
     bt: function () { var o = document.getElementById('h27-ov'); if (o) o.remove(); var cards = [].slice.call(document.querySelectorAll('.ext-card,.ext-item,[class*=ext]')).filter(function (e) { return /יומן בקטסט/.test(e.innerText || ''); }); if (cards[0]) cards[0].click(); else alert('הבקטסט עדיין לא פתוח לתלמידים'); }
   };
