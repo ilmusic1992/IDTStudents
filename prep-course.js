@@ -125,5 +125,19 @@
   var c2 = { id: 'l2', num: '03', title: 'שיעור 2 · פקודות, עסקאות ופלטפורמה', category: 'orders', screens: mk('l2s', L2) };
   var i = 0; PP_CHAPTERS.forEach(function (c, k) { if (c.id === 'ch01') i = k + 1; });
   PP_CHAPTERS.splice(i, 0, c1, c2);
-  var n = 4; PP_CHAPTERS.forEach(function (c) { if (c.id === 'ch-summary' || c.id === 'ch-practice') c.num = '0' + (n++); });
+  /* קורס המבוא כולל רק שיעורים. מבחנים נמצאים בכלי "מבחנים" */
+  for (var q = PP_CHAPTERS.length - 1; q >= 0; q--) { if (PP_CHAPTERS[q].id === 'ch-summary' || PP_CHAPTERS[q].id === 'ch-practice') PP_CHAPTERS.splice(q, 1); }
+
+  /* הכרטיס "קורס מבוא לשוק ההון" פותח את הקורס (במקום החוברת הישנה) */
+  window.pcsOpen = function () {
+    var u = window.currentUser || {}, s = (window.allStudents || []).filter(function (x) { return x.id === u.uid; })[0];
+    try { window.ppEnter(u.uid, (s && s.name) || u.displayName || u.email || ''); } catch (e) { alert('לא ניתן לפתוח את הקורס: ' + e.message); }
+  };
+  function hook() {
+    [].forEach.call(document.querySelectorAll('.ext-card'), function (c) {
+      var oc = c.getAttribute('onclick') || '';
+      if (/openBooklet/.test(oc) && /מבוא/.test(c.textContent)) c.setAttribute('onclick', 'pcsOpen()');
+    });
+  }
+  hook(); setInterval(hook, 1000);
 })();
