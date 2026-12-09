@@ -465,6 +465,9 @@
     return _save.apply(this, arguments);
   };
 
+  window.lesson1.C = { STAGES: STAGES, ANCHORS: ANCHORS, TOPICS: TOPICS, trk: trk, stageOf: stageOf, E: E, stu: stu };
+  try { var hs = document.createElement('script'); hs.src = 'home27.js?t=' + Date.now(); document.body.appendChild(hs); } catch (e) {}
+
   var tries = 0, timer = setInterval(function () {
     tries++;
     try {
