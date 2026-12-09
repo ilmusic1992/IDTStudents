@@ -50,6 +50,22 @@
     '.h27-rt{flex:1;text-align:right}.h27-rt b{font-size:24px;font-weight:900;display:block}.h27-rt div{color:#6b6b6b;font-size:20px;margin-top:2px}.h27-ch{color:#374151;display:flex}',
     '.h27-nav{position:sticky;bottom:0;margin:30px -20px 0;background:rgba(255,255,255,.96);border-top:1px solid #e5e7eb;display:flex;padding:10px 10px 14px;box-shadow:0 -6px 18px rgba(0,0,0,.05)}',
     '.h27-nav div{flex:1;text-align:center;font-size:16px;font-weight:700;color:#374151;cursor:pointer;padding:8px 0;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:3px}.h27-nav div.on{color:#15803d;background:#e5f3e8}',
+    '.h27-g{display:grid;grid-template-areas:"hero" "task" "tiles" "rows"}',
+    '.h27-hero{grid-area:hero}.h27-task{grid-area:task}.h27-tiles{grid-area:tiles}.h27-rows{grid-area:rows}',
+    /* ───── גרסת מחשב ───── */
+    '.h27.web{max-width:1180px;padding:0 56px 60px;background:radial-gradient(circle at 100% 0,#fff4d6 0,rgba(255,244,214,0) 40%),radial-gradient(circle at 0 100%,#e9f3e7 0,rgba(233,243,231,0) 40%),#faf6ef}',
+    '.h27.web .h27-adm{padding:10px 0}',
+    '.h27.web .h27-top{padding:22px 0 18px;position:relative}.h27.web .h27-logo b{font-size:44px}.h27.web .h27-logo b:before{height:36px}.h27.web .h27-av{width:52px;height:52px}',
+    '.h27.web .h27-nav{position:absolute;top:30px;left:50%;transform:translateX(-50%);margin:0;padding:6px;background:#fff;border:1px solid #e5e7eb;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.06);gap:4px;width:auto}',
+    '.h27.web .h27-nav div{flex-direction:row;padding:10px 22px;gap:8px;font-size:16px}.h27.web .h27-nav svg{width:22px;height:22px}',
+    '.h27.web h1{font-size:50px;margin:44px 0 6px}.h27.web .sub{font-size:24px;margin-bottom:34px}',
+    '.h27.web .h27-g{grid-template-columns:1.7fr 1fr;grid-template-areas:"hero task" "hero rows" "tiles rows";gap:28px;align-items:start}',
+    '.h27.web .h27-hero{min-height:380px;align-self:stretch;border-radius:34px}.h27.web .h27-hero .tx{padding:36px 40px 36px 28px}',
+    '.h27.web .h27-hero small{font-size:24px}.h27.web .h27-hero .tt{font-size:54px;margin:12px 0 10px}.h27.web .h27-hero .ln{font-size:23px}',
+    '.h27.web .h27-hero .img{flex:0 0 48%}.h27.web .h27-go{font-size:23px;padding:18px;align-self:flex-start;min-width:260px}',
+    '.h27.web .h27-task{margin-top:0}.h27.web .h27-rows .h27-row:first-child{margin-top:0}',
+    '.h27.web h2{font-size:30px;margin:0 0 16px}.h27.web .h27-tl{gap:24px}.h27.web .h27-t{min-height:190px}.h27.web .h27-t b{font-size:26px}.h27.web .h27-t span{font-size:18px}',
+    '.h27.web .h27-row{transition:transform .15s}.h27.web .h27-row:hover,.h27.web .h27-t:hover{transform:translateY(-3px)}',
     '.h27-pvb{display:block;width:100%;margin:10px 0;background:#f0fdf4;border:1.5px dashed #16a34a;color:#15803d;border-radius:12px;padding:10px;font:700 13px Heebo;cursor:pointer}'
   ].join('');
   document.head.appendChild(css);
@@ -79,15 +95,16 @@
     var total = parseInt(s.totalLessons) || 0, pct = total ? Math.min(100, Math.round(count / total * 100)) : 0;
     var nm = s.name || s.email || '', first = nm.split(' ')[0];
     var opts = (window.allStudents || []).filter(function (x) { return !x.archived; }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === s.id ? ' selected' : '') + '>' + c.E(window.adminName ? adminName(x) : x.name) + '</option>'; }).join('');
-    var h = '<div class="h27"><div class="h27-adm"><button class="h27-x" onclick="document.getElementById(\'h27-ov\').remove()">סגור תצוגה</button><select onchange="home27.open(this.value)">' + opts + '</select></div>' +
+    var web = home27.web != null ? home27.web : window.innerWidth >= 900;
+    var h = '<div class="h27' + (web ? ' web' : '') + '"><div class="h27-adm"><button class="h27-x" onclick="document.getElementById(\'h27-ov\').remove()">סגור תצוגה</button><span><button class="h27-x" style="background:' + (web ? '#9ca3af' : '#111') + '" onclick="home27.view(false)">📱 טלפון</button> <button class="h27-x" style="background:' + (web ? '#111' : '#9ca3af') + '" onclick="home27.view(true)">🖥 מחשב</button></span><select onchange="home27.open(this.value)">' + opts + '</select></div>' +
       '<div class="h27-top"><div class="h27-logo"><b>IDT</b><small>איתמר דיי טריידינג</small></div><div class="h27-av">' + c.E(nm.charAt(0).toUpperCase()) + '</div></div>' +
       '<h1>טוב שחזרת, ' + c.E(first) + ' <span style="font-size:30px">👋</span></h1><div class="sub">ממשיכים מאיפה שעצרת</div>' +
-      '<div class="h27-hero"><div class="tx"><small>השיעור שלך</small><div class="tt">' + c.E(nextTopic(s)) + '</div>' + (total ? '<div class="ln">שיעור ' + Math.min(count + 1, total) + ' מתוך ' + total + '</div>' : '') + '<div class="h27-pg"><i style="width:' + pct + '%"></i></div><button class="h27-go" onclick="home27.go(\'lessons\')">המשך לשיעור</button></div><div class="img"></div></div>';
+      '<div class="h27-g"><div class="h27-hero"><div class="tx"><small>השיעור שלך</small><div class="tt">' + c.E(nextTopic(s)) + '</div>' + (total ? '<div class="ln">שיעור ' + Math.min(count + 1, total) + ' מתוך ' + total + '</div>' : '') + '<div class="h27-pg"><i style="width:' + pct + '%"></i></div><button class="h27-go" onclick="home27.go(\'lessons\')">המשך לשיעור</button></div><div class="img"></div></div>';
     if (tasks) h += '<div class="h27-task"><b>🎯 המשימה שלי השבוע</b><div>' + c.E(tasks.task) + '</div></div>';
-    h += '<h2>מה בא לך לתרגל?</h2><div class="h27-tl">' +
+    h += '<div class="h27-tiles"><h2>מה בא לך לתרגל?</h2><div class="h27-tl">' +
       '<div class="h27-t" style="background:linear-gradient(135deg,#e3efe2,#f3f8f1)" onclick="home27.bt()">' + CANDLES + '<b>בקטסט</b><span>תרגול על הגרף</span></div>' +
-      '<div class="h27-t" style="background:linear-gradient(135deg,#f4ead3,#fbf6ea)" onclick="home27.milon()">' + BOOKM + '<b>מילון המושגים</b><span>כל המושגים במקום אחד</span></div></div>' +
-      nextRow(nx) + row(IC.notes, 'השיעורים שלי', 'סיכומים ומשימות', "home27.go('lessons')") +
+      '<div class="h27-t" style="background:linear-gradient(135deg,#f4ead3,#fbf6ea)" onclick="home27.milon()">' + BOOKM + '<b>מילון המושגים</b><span>כל המושגים במקום אחד</span></div></div></div>' +
+      '<div class="h27-rows">' + nextRow(nx) + row(IC.notes, 'השיעורים שלי', 'סיכומים ומשימות', "home27.go('lessons')") + '</div></div>' +
       '<div class="h27-nav">' + [['home', 'בית'], ['book', 'שיעורים'], ['chart', 'מסחר'], ['grid', 'כלים']].map(function (n, i) { var pg = ['home', 'lessons', 'trading', 'extensions'][i]; return '<div class="' + (i === 0 ? 'on' : '') + '" onclick="home27.go(\'' + pg + '\')">' + svg(IC[n[0]], 30, 1.8) + n[1] + '</div>'; }).join('') + '</div></div>';
     ov.innerHTML = h;
   }
@@ -107,6 +124,8 @@
         paint(s, arr[0], window.usedLessons ? usedLessons(s, st) : snap.size, fut[0]);
       });
     },
+    web: null,
+    view: function (w) { this.web = w; var s = document.querySelector('.h27-adm select'); if (s) this.open(s.value); },
     go: function (p) { openPage(p); },
     milon: function () { window.open('milon/', '_blank'); },
     bt: function () { var o = document.getElementById('h27-ov'); if (o) o.remove(); var cards = [].slice.call(document.querySelectorAll('.ext-card,.ext-item,[class*=ext]')).filter(function (e) { return /יומן בקטסט/.test(e.innerText || ''); }); if (cards[0]) cards[0].click(); else alert('הבקטסט עדיין לא פתוח לתלמידים'); }
