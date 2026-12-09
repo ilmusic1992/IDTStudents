@@ -25,7 +25,12 @@
     '.h27-t{border-radius:18px;padding:16px 10px;text-align:center;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.06)}',
     '.h27-t .e{font-size:42px}.h27-t b{display:block;font-size:17px;margin-top:6px}.h27-t span{font-size:13px;color:#6b7280}',
     '.h27-task{margin-top:14px;background:#fff;border:2px solid #16a34a;border-radius:16px;padding:12px 14px}.h27-task b{color:#15803d;font-size:13px}.h27-task div{font-weight:800;font-size:16px;margin-top:4px}',
-    '.h27-row{margin-top:14px;background:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 3px 12px rgba(0,0,0,.05);cursor:pointer}',
+    '.h27-row{margin-top:14px;background:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 12px rgba(0,0,0,.05);cursor:pointer}',
+    '.h27-ic{width:42px;height:42px;border-radius:12px;background:#ecfdf5;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}',
+    '.h27-rt{flex:1;text-align:right}.h27-rt b{font-size:17px}.h27-rt div{color:#6b7280;font-size:14px}.h27-ch{font-size:24px;color:#6b7280}',
+    '.h27{padding-bottom:90px}',
+    '.h27-nav{position:sticky;bottom:-30px;margin:26px -18px -30px;background:#fff;border-top:1px solid #e5e7eb;display:flex;padding:8px 6px 10px}',
+    '.h27-nav div{flex:1;text-align:center;font-size:13px;font-weight:700;color:#4b5563;cursor:pointer;padding:6px 0;border-radius:14px}.h27-nav div span{display:block;font-size:22px}.h27-nav div.on{color:#15803d;background:#ecfdf5}',
     '.h27-pvb{display:block;width:100%;margin:10px 0;background:#f0fdf4;border:1.5px dashed #16a34a;color:#15803d;border-radius:12px;padding:10px;font:700 13px Heebo;cursor:pointer}'
   ].join('');
   document.head.appendChild(css);
@@ -38,7 +43,7 @@
   }
   function openPage(p) { var o = document.getElementById('h27-ov'); if (o) o.remove(); showPage(p); }
 
-  function paint(s, tasks, count) {
+  function paint(s, tasks, count, nx) {
     var c = C(), ov = document.getElementById('h27-ov'); if (!ov) return;
     var total = parseInt(s.totalLessons) || 0, pct = total ? Math.min(100, Math.round(count / total * 100)) : 0;
     var first = (s.name || s.email || '').split(' ')[0];
@@ -48,8 +53,19 @@
       '<div class="h27-hero"><div class="tx"><small>השיעור שלך</small><div class="tt">' + c.E(nextTopic(s)) + '</div>' + (total ? '<div class="ln">שיעור ' + Math.min(count + 1, total) + ' מתוך ' + total + '</div><div class="h27-pg"><i style="width:' + pct + '%"></i></div>' : '<div class="h27-pg"><i style="width:0"></i></div>') + '<button class="h27-go" onclick="home27.go(\'lessons\')">המשך לשיעור</button></div><div class="img"></div></div>';
     if (tasks) h += '<div class="h27-task"><b>🎯 המשימה שלי השבוע</b><div>' + c.E(tasks.task) + '</div></div>';
     h += '<h2>מה בא לך לתרגל?</h2><div class="h27-tl"><div class="h27-t" style="background:linear-gradient(135deg,#f5ecd7,#fbf6ea)" onclick="home27.milon()"><div class="e">📖</div><b>מילון המושגים</b><span>כל המושגים במקום אחד</span></div><div class="h27-t" style="background:linear-gradient(135deg,#e6f3e6,#f2faf2)" onclick="home27.bt()"><div class="e">📈</div><b>בקטסט</b><span>תרגול על הגרף</span></div></div>' +
-      '<div class="h27-row" onclick="home27.go(\'lessons\')"><span style="font-size:22px;color:#6b7280">‹</span><div style="text-align:right"><b style="font-size:17px">השיעורים שלי</b><div style="color:#6b7280;font-size:14px">סיכומים ומשימות</div></div></div></div>';
+      nextRow(nx) +
+      '<div class="h27-row" onclick="home27.go(\'lessons\')"><div class="h27-ic">📚</div><div class="h27-rt"><b>השיעורים שלי</b><div>סיכומים ומשימות</div></div><span class="h27-ch">‹</span></div>' +
+      '<div class="h27-nav">' + [['home', 'בית', '🏠'], ['lessons', 'שיעורים', '📖'], ['trading', 'מסחר', '📈'], ['extensions', 'כלים', '🧰']].map(function (n) { return '<div class="' + (n[0] === 'home' ? 'on' : '') + '" onclick="home27.go(\'' + n[0] + '\')"><span>' + n[2] + '</span>' + n[1] + '</div>'; }).join('') + '</div></div>';
     ov.innerHTML = h;
+  }
+  var DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  function nextRow(nx) {
+    var bk = document.getElementById('booking-btn-home'), url = bk && bk.href && bk.getAttribute('href');
+    if (nx && nx.date) {
+      var d = new Date(nx.date + 'T12:00:00'), dd = d.getDate() + '/' + (d.getMonth() + 1);
+      return '<div class="h27-row" onclick="home27.go(\'lessons\')"><div class="h27-ic">📅</div><div class="h27-rt"><b>השיעור הבא שלי</b><div>יום ' + DAYS[d.getDay()] + ' · ' + dd + (nx.time ? ' · ' + nx.time : '') + '</div></div><span class="h27-ch">‹</span></div>';
+    }
+    return '<div class="h27-row" onclick="' + (url ? 'window.open(\'' + url + '\',\'_blank\')' : '') + '"><div class="h27-ic">📅</div><div class="h27-rt"><b>השיעור הבא שלי</b><div>עוד לא נקבע · לחץ לקביעת שיעור</div></div><span class="h27-ch">‹</span></div>';
   }
   window.home27 = {
     preview: function () {
@@ -60,9 +76,11 @@
     open: function (id) {
       var s = C().stu(id); if (!s) return;
       db.collection('lessons').where('studentId', '==', id).get().then(function (snap) {
-        var arr = []; snap.forEach(function (d) { var l = d.data(); if (l.task) arr.push(l); }); arr.sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+        var arr = [], fut = [], td = new Date().toISOString().slice(0, 10);
+        snap.forEach(function (d) { var l = d.data(); if (l.task && (l.date || '') <= td) arr.push(l); if ((l.date || '') >= td) fut.push(l); });
+        arr.sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }); fut.sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
         var st = (window.lessonStats || {})[id] || { count: snap.size };
-        paint(s, arr[0], window.usedLessons ? usedLessons(s, st) : snap.size);
+        paint(s, arr[0], window.usedLessons ? usedLessons(s, st) : snap.size, fut[0]);
       });
     },
     go: function (p) { openPage(p); },
