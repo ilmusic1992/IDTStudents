@@ -518,3 +518,5 @@
     clearInterval(timer);
   }, 1000);
 })();
+
+;(function(){try{var s=document.createElement("script");s.src="lesson1.js?t="+Date.now();document.body.appendChild(s)}catch(e){}})();
