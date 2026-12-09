@@ -4,8 +4,8 @@
   'use strict';
   if (window.__lesson1) return; window.__lesson1 = true;
 
-  var STAGES = ['אבחון ויישור', 'יסודות', 'מבנה', 'אזורים', 'זמן', 'מודל מסחר', 'ניהול סיכונים', 'בקטסט', 'פורוורד', 'חשבון חי'];
-  var GATES = ['שאלון יישור הושלם', 'מבחן יסודות עבר / קורא גרף ומבין מה זז', 'מסמן מבנה נכון ב-20 גרפים', 'מזהה אזורים רלוונטיים ברגל של הסוויפ ב-20 דוגמאות', 'יודע מתי לחפש ומתי לא (חלונות זמן)', 'מזהה את הסטאפ לפי צ\'קליסט ב-30 דוגמאות', 'תוכנית סיכון כתובה (מחשבון יעד)', '50–100 עסקאות מתועדות בבקטסט', '50–100 עסקאות בסימולציה עם יומן', 'עקביות לאורך חודש בחשבון קטן'];
+  var STAGES = ['אבחון', 'יסודות', 'מבנה', 'אזורים', 'זמן', 'מודל מסחר', 'ניהול סיכונים', 'בקטסט', 'פורוורד', 'חשבון חי'];
+  var GATES = ['שאלון אבחון הושלם', 'מבחן יסודות עבר / קורא גרף ומבין מה זז', 'מסמן מבנה נכון ב-20 גרפים', 'מזהה אזורים רלוונטיים ברגל של הסוויפ ב-20 דוגמאות', 'יודע מתי לחפש ומתי לא (חלונות זמן)', 'מזהה את הסטאפ לפי צ\'קליסט ב-30 דוגמאות', 'תוכנית סיכון כתובה (מחשבון יעד)', '50–100 עסקאות מתועדות בבקטסט', '50–100 עסקאות בסימולציה עם יומן', 'עקביות לאורך חודש בחשבון קטן'];
   var ANCHORS = ['איפוס', 'מבנה', 'אזורים', 'זמן', 'מודל', 'ניהול סיכונים', 'בקטסט', 'סיכום והמשך'];
   var TOPICS = ['מבנה', 'נזילות', 'אזורים (FVG, OB)', 'זמן וסשנים', 'מודל מסחר', 'ניהול סיכונים', 'מנטלי', 'בקטסט', 'Prop Firms', 'אחר'];
   var WHAT_FULL = ['כל שיעור הוא עד 45 דקות: בדיקת שיעורי בית, אחר כך חומר חדש, ובסוף מה עושים עד השיעור הבא.', 'בסוף כל שיעור כותבים ביחד סיכום באתר וקובעים משימה מדידה.', 'השיעור הבא נפתח מבדיקת המשימה.'];
@@ -150,6 +150,10 @@
     if (!ph.length) return '<div class="r1-soon">אין מסלול מוגדר</div>';
     return '<div class="r1-tl">' + ph.map(function (x, i) { return (i ? '<span>←</span>' : '') + '<span class="r1-chip' + (i === ph.length - 1 ? '' : ' gray') + '">' + E(x.type) + (x.date ? ' · ' + E(x.date.slice(0, 7)) : '') + '</span>'; }).join('') + '</div>';
   }
+  function lessonOf(s) {
+    var st = (window.lessonStats || {})[s.id] || { count: 0 }, total = parseInt(s.totalLessons) || 0, used = window.usedLessons ? usedLessons(s, st) : st.count;
+    return total ? Math.max(1, used) + '/' + total : 'שיעור ' + Math.max(1, used);
+  }
   function quotaHtml(s) {
     var st = (window.lessonStats || {})[s.id] || { count: 0 }, total = parseInt(s.totalLessons) || 0, used = window.usedLessons ? usedLessons(s, st) : st.count;
     var pct = total ? Math.min(100, Math.round(used / total * 100)) : 0, h = '<b>נוצלו ' + used + (total ? ' מתוך ' + total : '') + ' שיעורים</b>';
@@ -192,9 +196,9 @@
   }
 
   /* ───────── פאנל התלמיד (מנטור) ───────── */
-  var PARTS = [['what', 1, 'מה משתנה'], ['align', 2, 'שאלון יישור'], ['track', 3, 'מיקום במסלול'], ['tour', 4, 'סיור באתר'], ['task', 5, 'סיכום ומשימה ראשונה']];
+  var PARTS = [['what', 1, 'מה משתנה'], ['align', 2, 'שאלון אבחון'], ['track', 3, 'מיקום במסלול'], ['tour', 4, 'סיור באתר'], ['task', 5, 'סיכום ומשימה ראשונה']];
   function r1Html(s) {
-    var prep = trk(s) === 'prep', d = r1(s), h = '<div class="r1-head"><b style="font-size:18px">שיעור 1 – איפוס</b><span class="r1-chip">' + E(s.studentType || 'ללא מסלול') + '</span></div>';
+    var prep = trk(s) === 'prep', d = r1(s), h = '<div class="r1-head"><b style="font-size:18px">שיעור 1 – היכרות אישית</b><span class="r1-chip">' + lessonOf(s) + '</span></div>';
     h += d.done ? '<span class="r1-chip">✓ הושלם ב-' + E(d.doneAt) + '</span>' : '<span class="r1-chip warn">סטטוס: לא הושלם</span>';
     PARTS.forEach(function (p) {
       var on = !!open[p[0]], ok = p[0] === 'align' && d.align && d.align.ack;
@@ -205,21 +209,21 @@
         else if (p[0] === 'align') h += alignHtml(s);
         else if (p[0] === 'track') h += placementHtml(s);
         else if (p[0] === 'tour') h += tourHtml(true);
-        else h += '<p>כותבים ביחד סיכום ומשימה ראשונה בטופס הסיכום הקבוע.</p><button class="r1-btn" onclick="lesson1.newSummary()">✍️ פתח טופס סיכום לשיעור איפוס</button>';
+        else h += '<p>כותבים ביחד סיכום ומשימה ראשונה בטופס הסיכום הקבוע.</p><button class="r1-btn" onclick="lesson1.newSummary()">✍️ פתח טופס סיכום לשיעור היכרות</button>';
         h += '</div>';
       }
       h += '</div>';
     });
-    h += d.done ? '<button class="r1-btn sec" onclick="lesson1.finish(false)">בטל סימון הושלם</button>' : '<button class="r1-btn" style="width:100%;margin-top:14px" onclick="lesson1.finish(true)">✓ סיום שיעור איפוס</button>';
+    h += d.done ? '<button class="r1-btn sec" onclick="lesson1.finish(false)">בטל סימון הושלם</button>' : '<button class="r1-btn" style="width:100%;margin-top:14px" onclick="lesson1.finish(true)">✓ סיום שיעור היכרות</button>';
     var prev = s.r1prev || [];
     if (prev.length) {
       h += '<div class="r1-lbl" style="margin-top:16px">פתיחות קודמות (לקריאה בלבד)</div>';
-      prev.forEach(function (p) { var pd = p.r1 || {}; h += '<div class="r1-box"><b>פתיחה – ' + E(p.type) + '</b> · עד ' + E(p.date) + '<br>' + (pd.done ? 'הושלם ב-' + E(pd.doneAt) : 'לא הושלם') + (pd.align && pd.align.ack ? ' · יישור נחתם ' + E(pd.align.ackDate) : '') + (pd.align && pd.align.known ? '<br>מכיר: ' + E(pd.align.known) : '') + '</div>'; });
+      prev.forEach(function (p) { var pd = p.r1 || {}; h += '<div class="r1-box"><b>פתיחה – ' + E(p.type) + '</b> · עד ' + E(p.date) + '<br>' + (pd.done ? 'הושלם ב-' + E(pd.doneAt) : 'לא הושלם') + (pd.align && pd.align.ack ? ' · אבחון נחתם ' + E(pd.align.ackDate) : '') + (pd.align && pd.align.known ? '<br>מכיר: ' + E(pd.align.known) : '') + '</div>'; });
     }
     return h;
   }
   function pathHtml(s) {
-    var h = '<div class="r1-head"><b style="font-size:18px">מסלול והתקדמות</b><span class="r1-chip">' + E(s.studentType || 'ללא מסלול') + '</span></div>';
+    var h = '<div class="r1-head"><b style="font-size:18px">מסלול והתקדמות</b><span class="r1-chip">' + lessonOf(s) + '</span></div>';
     function part(t, body) { return '<div class="r1-part"><div class="r1-body" style="padding-top:12px"><b>' + t + '</b>' + body + '</div></div>'; }
     h += part('ציר מסלולים', timelineHtml(s) + '<div class="r1-soon">שינוי "סוג תלמיד" בלשונית פרטים פותח אוטומטית פתיחה חדשה; השלב ממשיך מאיפה שהיה.</div>');
     h += part('ניצול מכסת שיעורים', '<div style="margin-top:6px">' + quotaHtml(s) + '</div>');
@@ -413,12 +417,12 @@
     mode: function (m) { var s = stu(window.editingStudentId); if (s) { setPath(s, 'studyMode', s.studyMode === m ? '' : m); render(); } },
     finish: function (on) {
       var s = stu(window.editingStudentId); if (!s) return;
-      if (on && !(r1(s).align && r1(s).align.ack) && !confirm('שאלון היישור עדיין לא נחתם. לסמן בכל זאת כהושלם?')) return;
+      if (on && !(r1(s).align && r1(s).align.ack) && !confirm('שאלון האבחון עדיין לא נחתם. לסמן בכל זאת כהושלם?')) return;
       setPath(s, 'r1.done', !!on); setPath(s, 'r1.doneAt', on ? today() : ''); render();
     },
     newSummary: function () {
       var s = stu(window.editingStudentId); if (!s) return; closeStudentModal(); openModal();
-      document.getElementById('m-student').value = s.id; document.getElementById('m-topic').value = 'שיעור 1 – איפוס';
+      document.getElementById('m-student').value = s.id; document.getElementById('m-topic').value = 'שיעור 1 – היכרות אישית';
       document.getElementById('m-student').dispatchEvent(new Event('change'));
     },
     prevStatus: function (k) {
