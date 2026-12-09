@@ -118,6 +118,61 @@
     '.pt-sel{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(212,176,106,.55);background:rgba(255,255,255,.75);font:15px Heebo,sans-serif;margin-top:6px;color:#2b2415}',
     '.pt-tb{width:100%;border-collapse:collapse;font-size:13px}.pt-tb th{font-size:11px;color:#8a6d2f;text-align:right;padding:6px 4px;border-bottom:1px solid rgba(212,176,106,.4)}.pt-tb td{padding:8px 4px;border-bottom:1px solid rgba(212,176,106,.2);color:#2b2415}'
   ].join('');
+
+  /* ───── עיצוב אחיד לכל מסכי "מבחנים": מבחן רמה, מכינה, תרגול פקודות, מבחן סיכום ───── */
+  var G1 = 'background:rgba(255,255,255,.5) !important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(212,176,106,.4) !important;box-shadow:0 6px 18px rgba(90,70,30,.07) !important';
+  var BTN = 'background:linear-gradient(180deg,#0f4a31,#07281c) !important;color:#f3dea0 !important;border:1px solid #d4b06a !important;border-radius:14px;box-shadow:0 6px 14px rgba(7,40,28,.25)';
+  var L = 'html.t27 #calc-leveltest', P = 'html.t27 #calc-prep';
+  css.textContent += [
+    /* מבחן רמה: מהכהה לעיצוב החדש */
+    L + '.calc-screen.mc-dark{background:#f7f3ec url(home-bg.jpg?v=1) left top/cover fixed !important;color:#2b2415 !important}',
+    L + ' .mc-calc-header{background:transparent !important;border-bottom:1px solid rgba(212,176,106,.35) !important;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}',
+    L + ' .mc-back{background:rgba(255,255,255,.6) !important;color:#0b3a27 !important;border:1px solid rgba(212,176,106,.5) !important;border-radius:12px !important}',
+    L + ' .mc-head-title{color:#0b3a27 !important;font-weight:800}',
+    L + ' .mc-content{max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}',
+    L + ' .lt-intro-title,' + L + ' .lt-question,' + L + ' .lt-score-sub,' + L + ' .lt-attempt-name,' + L + ' .lt-wrong-q{color:#0b3a27 !important}',
+    L + ' .lt-intro-body,' + L + ' .lt-cat-tag,' + L + ' .lt-intro-meta,' + L + ' .lt-section-lbl,' + L + ' .lt-attempt-meta,' + L + ' .lt-back-link,' + L + ' .lt-analyzing,' + L + ' .lt-empty,' + L + ' .lt-cat-bar-label,' + L + ' .lt-student-item .arrow{color:#8a6d2f !important}',
+    L + ' .lt-progress-label,' + L + ' .lt-score-big,' + L + ' .lt-attempt-score,' + L + ' .lt-wrong-correct,' + L + ' .lt-back-link:hover{color:#0f4a31 !important}',
+    L + ' .lt-student-item,' + L + ' .lt-attempt-row,' + L + ' .lt-wrong-card,' + L + ' .lt-score-hero{' + G1 + ';border-radius:16px !important;color:#2b2415 !important}',
+    L + ' .lt-student-item:hover,' + L + ' .lt-attempt-row:hover,' + L + ' .lt-answer:hover{border-color:#0f4a31 !important}',
+    L + ' .lt-answer{background:rgba(255,255,255,.6) !important;border:1.5px solid rgba(212,176,106,.45) !important;color:#2b2415 !important;border-radius:14px !important}',
+    L + ' .lt-answer.selected{background:rgba(15,74,49,.1) !important;border-color:#0f4a31 !important;box-shadow:none !important}',
+    L + ' .lt-answer-letter{background:rgba(212,176,106,.25) !important;color:#5b4a22 !important}',
+    L + ' .lt-answer.selected .lt-answer-letter{background:linear-gradient(135deg,#0f4a31,#07281c) !important;color:#f3dea0 !important}',
+    L + ' .lt-answer-check{color:#0f4a31 !important}',
+    L + ' .lt-progress-track,' + L + ' .lt-cat-bar-track{background:rgba(212,176,106,.25) !important;border:0 !important}',
+    L + ' .lt-progress-fill,' + L + ' .lt-cat-bar-fill.ok{background:linear-gradient(90deg,#0f4a31,#d4b06a) !important}',
+    L + ' .lt-cat-bar-fill.weak{background:linear-gradient(90deg,#b45309,#d4b06a) !important}',
+    L + ' .lt-weak-note{background:rgba(180,83,9,.1) !important;border:1px solid rgba(180,83,9,.35) !important;color:#9a3412 !important}',
+    L + ' .lt-wrong-ans{color:#9a3412 !important}',
+    L + ' .lt-track-pill{background:rgba(15,74,49,.1) !important;border-color:#0f4a31 !important;color:#0b3a27 !important}',
+    L + ' .lt-spinner{border-color:rgba(212,176,106,.3) !important;border-top-color:#0f4a31 !important}',
+    L + ' .mc-btn{' + BTN + ' !important}',
+    L + ' .mc-input-row input,' + L + ' .mc-input-row select{background:rgba(255,255,255,.7) !important;border:1px solid rgba(212,176,106,.5) !important;color:#2b2415 !important;border-radius:12px !important}',
+    /* מכינה: מסך הבית, פרקים, שאלות */
+    P + ' .pp-shell{background:transparent !important;width:100%;max-width:760px;margin:0 auto;box-sizing:border-box}',
+    P + ' .pp-header{background:rgba(247,243,236,.85) !important;backdrop-filter:blur(10px);border-bottom:1px solid rgba(212,176,106,.35) !important}',
+    P + ' .pp-back{background:rgba(255,255,255,.6) !important;border:1px solid rgba(212,176,106,.5) !important;border-radius:12px !important;color:#0b3a27}',
+    P + ' .pp-header-label,' + P + ' .pp-kicker,' + P + ' .ofx-plabel{color:#0f4a31 !important;letter-spacing:.8px}',
+    P + ' .pp-header-sub,' + P + ' .pp-body,' + P + ' .pp-hint,' + P + ' .pp-chapter-num,' + P + ' .ofx-p,' + P + ' .ofx-sub,' + P + ' .ofx-tag,' + P + ' .ofx-lbl,' + P + ' .ofx-legend,' + P + ' .ofx-back{color:#6b5a2e !important}',
+    P + ' .pp-title,' + P + ' .pp-question,' + P + ' .pp-chapter-title,' + P + ' .ofx-h,' + P + ' .ofx-cap,' + P + ' .ofx-rl{color:#0b3a27 !important}',
+    P + ' .pp-chapter-card,' + P + ' .ofx-card,' + P + ' .ofx-wrong,' + P + ' .pp-info-card,' + P + ' .pp-split-panel,' + P + ' .pp-seq-card,' + P + ' .ofx-ol{' + G1 + ';border-radius:18px !important}',
+    P + ' .pp-chapter-card:hover{border-color:#0f4a31 !important}',
+    P + ' .pp-choice{background:rgba(255,255,255,.6) !important;border:1.5px solid rgba(212,176,106,.45) !important;border-radius:14px !important;color:#2b2415}',
+    P + ' .pp-choice.selected,' + P + ' .pp-choice.correct,' + P + ' .pp-reveal-box,' + P + ' .ofx-ok{background:rgba(15,74,49,.1) !important;border-color:#0f4a31 !important;color:#0b3a27 !important}',
+    P + ' .pp-choice.incorrect,' + P + ' .ofx-bad{background:rgba(180,83,9,.1) !important;border-color:rgba(180,83,9,.4) !important;color:#9a3412 !important}',
+    P + ' .pp-choice-letter{background:rgba(212,176,106,.25) !important;color:#5b4a22 !important}',
+    P + ' .pp-choice.selected .pp-choice-letter,' + P + ' .pp-choice.correct .pp-choice-letter{background:linear-gradient(135deg,#0f4a31,#07281c) !important;color:#f3dea0 !important}',
+    P + ' .pp-bottomnav{background:rgba(255,255,255,.55) !important;backdrop-filter:blur(10px);border:1px solid rgba(212,176,106,.35) !important;border-radius:999px;bottom:14px;width:calc(100% - 24px);max-width:520px}',
+    P + ' .pp-nav-next,' + P + ' .ofx-btn{' + BTN + ' !important}',
+    P + ' .pp-nav-back{background:rgba(255,255,255,.6) !important;color:#0b3a27 !important;border:1px solid rgba(212,176,106,.5) !important;border-radius:14px}',
+    P + ' .ofx-prog,' + P + ' .ofx-bar{background:rgba(212,176,106,.25) !important}',
+    P + ' .ofx-prog i,' + P + ' .ofx-bar.after i{background:linear-gradient(90deg,#0f4a31,#d4b06a) !important}',
+    P + ' .ofx-big,' + P + ' .ofx-stars{color:#0f4a31 !important}',
+    P + ' .ofx-note{background:rgba(212,176,106,.2) !important;color:#5b4a22 !important}',
+    P + ' .ofx-chart,' + P + ' .ofx-lad,' + P + ' .ofx-goal,' + P + ' .ofx-tape,' + P + ' .ofx-cur{border:1px solid rgba(212,176,106,.5) !important;border-radius:14px !important}',
+    P + ' .pp-chip.green{background:rgba(15,74,49,.12) !important;color:#0b3a27 !important}'
+  ].join('\n');
   document.head.appendChild(css);
 
   function ensureScreen() {
