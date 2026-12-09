@@ -5,7 +5,7 @@
   /* התשובה הנכונה תמיד הראשונה במערך a. הסדר מוטל מחדש בכל ניסיון. השאלות מסודרות מקל לקשה. */
   var T = {
     pre: {
-      type: 'prep-pre', name: 'מבחן מכינה', title: 'מכינה לקורס חוזים עתידיים · מבחן מכינה',
+      type: 'prep-pre', name: 'מכינה', title: 'מכינה לקורס חוזים עתידיים · מבחן מכינה',
       intro: 'מבחן קצר של 30 שאלות. לא בודקים אתכם, בודקים מאיפה מתחילים. אם אתם לא בטוחים, תנחשו: זה בסדר. בסוף המכינה יהיה מבחן סיום ונראה כמה התקדמתם.',
       q: [
         {"c": "fut", "q": "מה זה שורט (Short)?", "a": ["עסקה שבה מוכרים קודם (בהלוואה מהברוקר) וקונים בחזרה אחר כך, ומרוויחים מירידת מחיר", "עסקה שבה קונים בזול ומוכרים ביוקר, ומרוויחים מעלייה", "עסקה שנסגרת תוך פחות מדקה", "עסקה בלי סטופ"], "e": "בשורט לווים ומוכרים קודם, ואם המחיר יורד קונים בחזרה בזול ומחזירים. היציאה היא פקודת קנייה."},
@@ -41,7 +41,7 @@
       ]
     },
     post: {
-      type: 'prep-post', name: 'מבחן סוף מכינה', title: 'מכינה לקורס חוזים עתידיים · מבחן סוף מכינה',
+      type: 'prep-post', name: 'סוף מכינה', title: 'מכינה לקורס חוזים עתידיים · סוף מכינה',
       intro: 'מבחן סיום של 30 שאלות. אותם מושגים כמו בפתיחה, מזווית אחרת, ובסוף כבר צריך לחשוב. בסיום תראו את ההתקדמות שלכם מאז מבחן הפתיחה.',
       q: [
         {"c": "fut", "q": "באיזה סוג עסקה מוכרים קודם, וקונים בחזרה בסוף העסקה?", "a": ["שורט (Short)", "לונג (Long)", "סווינג", "פקודת מרקט"], "e": "בשורט מוכרים קודם. מרוויחים אם המחיר יורד, כי קונים בחזרה בזול."},
@@ -115,6 +115,7 @@
     '.pt-ct{height:8px;background:rgba(212,176,106,.25);border-radius:99px;overflow:hidden}.pt-cf{height:100%;border-radius:99px;background:linear-gradient(90deg,#0f4a31,#2f8f5b)}.pt-cf.w{background:linear-gradient(90deg,#b45309,#d4b06a)}',
     '.pt-wr{padding:12px 0;border-top:1px solid rgba(212,176,106,.3);font-size:13.5px;line-height:1.6}',
     '.pt-wr b{display:block;color:#0b3a27;margin-bottom:4px}.pt-wr .x{color:#9a3412}.pt-wr .v{color:#0f5132;font-weight:700}.pt-wr .e{color:#6b5a2e;font-size:12.5px;margin-top:3px}',
+    '.pt-sel{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(212,176,106,.55);background:rgba(255,255,255,.75);font:15px Heebo,sans-serif;margin-top:6px;color:#2b2415}',
     '.pt-tb{width:100%;border-collapse:collapse;font-size:13px}.pt-tb th{font-size:11px;color:#8a6d2f;text-align:right;padding:6px 4px;border-bottom:1px solid rgba(212,176,106,.4)}.pt-tb td{padding:8px 4px;border-bottom:1px solid rgba(212,176,106,.2);color:#2b2415}'
   ].join('');
   document.head.appendChild(css);
@@ -134,17 +135,41 @@
     var ap = $('app-screen'); if (ap) ap.style.display = 'none';
     el.classList.add('active'); el.scrollTop = 0; window.scrollTo(0, 0); return el;
   }
+  /* רשימת המבחנים בתפריט. כדי להוסיף מבחן חדש בהמשך: מוסיפים פריט כאן (ומבחן ב-T). */
+  function hubItems() {
+    var it = [];
+    if (window.isAdmin) it.push(['מבחן שוק ההון - נקודת פתיחה', 'מבחן הרמה הקיים (ללא שינוי).', 'prepTests.level()']);
+    it.push(['מכינה', 'מבחן פתיחה · 30 שאלות. בודק מאיפה מתחילים.', "prepTests.open('pre')"]);
+    it.push(['סוף מכינה', 'מבחן סיום · 30 שאלות. מראה כמה התקדמתם מאז הפתיחה.', "prepTests.open('post')"]);
+    return it;
+  }
   function hub() {
     V = 'hub'; show();
-    var items = [
-      ['מבחן מכינה', 'מבחן פתיחה · 30 שאלות. בודק מאיפה מתחילים.', "prepTests.open('pre')"],
-      ['מבחן סוף מכינה', 'מבחן סיום · 30 שאלות. מראה כמה התקדמתם מאז הפתיחה.', "prepTests.open('post')"]
-    ];
-    if (window.isAdmin) items.unshift(['מבחן רמה | מכינה לקורס חוזים', 'המבחן הקיים (ללא שינוי).', 'prepTests.level()']);
-    var h = head('מבחנים', 1) + '<div class="pt-card"><h1 class="pt-h1">מכינה לקורס חוזים עתידיים</h1><p class="pt-p">בחרו מבחן.</p></div>';
-    items.forEach(function (x) { h += '<div class="pt-card" style="cursor:pointer" onclick="' + x[2] + '"><div style="font-size:17px;font-weight:800;color:#0b3a27">' + E(x[0]) + '</div><p class="pt-p" style="margin-top:4px">' + E(x[1]) + '</p></div>'; });
+    var h = head('מבחנים', 1) + '<div class="pt-card"><h1 class="pt-h1">מבחנים · מכינה לקורס חוזים עתידיים</h1><p class="pt-p">בחרו מבחן.</p></div>';
+    hubItems().forEach(function (x) { h += '<div class="pt-card" style="cursor:pointer" onclick="' + x[2] + '"><div style="font-size:17px;font-weight:800;color:#0b3a27">' + E(x[0]) + '</div><p class="pt-p" style="margin-top:4px">' + E(x[1]) + '</p></div>'; });
+    h += '<div class="pt-card" style="cursor:pointer" onclick="prepTests.course()"><div style="font-size:17px;font-weight:800;color:#0b3a27">שיעורי המכינה ותרגול פקודות</div><p class="pt-p" style="margin-top:4px">מבוא לשוק ההון, תרגול פקודות ותנועת מחיר ומבחן סיכום.</p></div>';
     if (window.isAdmin) h += '<button class="pt-btn l" onclick="prepTests.admin()">תוצאות התלמידים (מנהל)</button>';
     body().innerHTML = h;
+  }
+  function course() {
+    if (!window.isAdmin) { var m = me(); level2(m.id, m.name); return; }
+    V = 'sub';
+    body().innerHTML = head('שיעורי המכינה ותרגול פקודות') + '<div class="pt-card"><p class="pt-p">בחרו תלמיד, ונכנסים למכינה שלו.</p>' + stuSelect('prepTests.setCourseStu(this.value)') + '<button class="pt-btn" id="pt-go" disabled onclick="prepTests.goCourse()">כניסה למכינה</button></div>';
+  }
+  function setCourseStu(id) { var s2 = studs().filter(function (x) { return x.id === id; })[0]; S = S || {}; S.cid = id; S.cname = s2 ? (s2.name || s2.email) : ''; var b = $('pt-go'); if (b) b.disabled = !id; }
+  function goCourse() { if (S && S.cid) level2(S.cid, S.cname); }
+  function level2(id, name) {
+    var el = $('calc-ptest'); if (el) el.classList.remove('active');
+    var ap = $('app-screen'); if (ap) ap.style.display = '';
+    try { window.ppEnter(id, name); } catch (e) { alert('לא ניתן לפתוח את המכינה: ' + e.message); }
+  }
+  function studs() {
+    return (window.allStudents || []).filter(function (x) { return !x.archived; }).slice().sort(function (a, b) { return String(a.name || a.email || '').localeCompare(String(b.name || b.email || ''), 'he'); });
+  }
+  function stuSelect(onch) {
+    var h = '<select class="pt-sel" onchange="' + onch + '"><option value="">בחרו תלמיד…</option>';
+    studs().forEach(function (x) { h += '<option value="' + E(x.id) + '">' + E(x.name || x.email || x.id) + '</option>'; });
+    return h + '</select>';
   }
   function level() {
     var el = $('calc-ptest'); if (el) el.classList.remove('active');
@@ -158,6 +183,8 @@
     return { id: u.uid, name: (s && s.name) || u.displayName || u.email || 'תלמיד' };
   }
 
+  function who() { return (S && S.sid) ? { id: S.sid, name: S.sname } : me(); }
+  function setStu(id) { var s2 = studs().filter(function (x) { return x.id === id; })[0]; S.sid = id || null; S.sname = s2 ? (s2.name || s2.email) : null; var b = $('pt-start'); if (b) b.disabled = !id; }
   function open(which) {
     var t = T[which]; if (!t) return; V = 'sub';
     S = { w: which, i: 0, ans: [], order: t.q.map(function (q) { return shuffle(q.a.map(function (_, k) { return k; })); }) };
@@ -170,9 +197,11 @@
     try { window.showPage('extensions'); } catch (e) { }
   }
   function intro() {
-    var t = T[S.w];
-    body().innerHTML = head(t.title) + '<div class="pt-card"><h1 class="pt-h1">' + E(t.name) + '</h1><p class="pt-p">' + E(t.intro) + '</p><button class="pt-btn" onclick="prepTests.begin()">מתחילים</button><div class="pt-meta">30 שאלות · בערך 15 דקות · אפשר לחזור אחורה בין השאלות</div></div>' +
-      (window.isAdmin ? '<button class="pt-btn l" onclick="prepTests.admin()">תוצאות התלמידים (מנהל)</button>' : '');
+    var t = T[S.w], adm = !!window.isAdmin;
+    body().innerHTML = head(t.title) + '<div class="pt-card"><h1 class="pt-h1">' + E(t.name) + '</h1><p class="pt-p">' + E(t.intro) + '</p>' +
+      (adm ? '<p class="pt-p" style="margin-top:12px;font-weight:800">עבור איזה תלמיד המבחן?</p>' + stuSelect('prepTests.setStu(this.value)') : '') +
+      '<button class="pt-btn" id="pt-start"' + (adm ? ' disabled' : '') + ' onclick="prepTests.begin()">מתחילים</button><div class="pt-meta">30 שאלות · בערך 15 דקות · אפשר לחזור אחורה בין השאלות</div></div>' +
+      (adm ? '<button class="pt-btn l" onclick="prepTests.admin()">תוצאות התלמידים (מנהל)</button>' : '');
   }
   function begin() { S.i = 0; S.ans = []; question(); }
   function question() {
@@ -199,22 +228,22 @@
     return { correct: correct, total: t.q.length, cats: cats, wrong: wrong };
   }
   function finish() {
-    var r = compute(), m = me(), t = T[S.w];
+    var r = compute(), m = who(), t = T[S.w];
     body().innerHTML = head(t.name) + '<div class="pt-card"><div class="pt-score"><div class="pt-sub">מנתחים את התשובות…</div></div></div>';
     var cs = {}; Object.keys(r.cats).forEach(function (k) { cs[k] = Math.round(r.cats[k].r / r.cats[k].n * 100); });
-    var rec = { studentId: m.id, studentName: m.name, quizType: t.type, date: new Date().toISOString().split('T')[0], overallScore: Math.round(r.correct / r.total * 100), correct: r.correct, total: r.total, categoryScores: cs, answers: S.ans.map(function (a, i) { return a === 0 ? 1 : 0; }), createdAt: firebase.firestore.FieldValue.serverTimestamp(), mentorId: m.id };
+    var rec = { studentId: m.id, studentName: m.name, quizType: t.type, date: new Date().toISOString().split('T')[0], overallScore: Math.round(r.correct / r.total * 100), correct: r.correct, total: r.total, categoryScores: cs, answers: S.ans.map(function (a, i) { return a === 0 ? 1 : 0; }), wrong: r.wrong.map(function (i) { var q = t.q[i]; return { n: i + 1, q: q.q, chosen: q.a[S.ans[i]], correct: q.a[0], c: q.c }; }), testName: t.name, createdAt: firebase.firestore.FieldValue.serverTimestamp(), mentorId: (window.currentUser && currentUser.uid) || m.id };
     var done = function () { results(r); };
     try { db.collection('quizAttempts').add(rec).then(done).catch(function (e) { alert('שגיאה בשמירת התוצאה: ' + e.message); done(); }); } catch (e) { done(); }
   }
   function results(r) {
-    var t = T[S.w], m = me(), pct = Math.round(r.correct / r.total * 100);
+    var t = T[S.w], m = who(), pct = Math.round(r.correct / r.total * 100);
     var tier = pct >= 85 ? 'מצוין' : pct >= 65 ? 'טוב, יש בסיס' : pct >= 40 ? 'בדרך' : 'מתחילים מהבסיס, וזה בסדר גמור';
     var h = head(t.name) + '<div class="pt-card pt-score"><div class="pt-big">' + r.correct + '<small> / ' + r.total + '</small></div><div class="pt-sub">' + tier + ' · ' + pct + '%</div><div id="pt-delta"></div></div>';
     h += '<div class="pt-card"><h2 class="pt-h1" style="font-size:18px">לפי נושא</h2>';
     Object.keys(r.cats).forEach(function (k) { var c = r.cats[k], p = Math.round(c.r / c.n * 100); h += '<div class="pt-cb"><div class="pt-cl"><span>' + E(CATS[k]) + '</span><span>' + c.r + '/' + c.n + '</span></div><div class="pt-ct"><div class="pt-cf' + (p < 60 ? ' w' : '') + '" style="width:' + p + '%"></div></div></div>'; });
     h += '</div>';
-    if (S.w === 'post') {
-      h += '<div class="pt-card"><h2 class="pt-h1" style="font-size:18px">מה כדאי לחזור עליו</h2>';
+    if (S.w === 'post' || window.isAdmin) {
+      h += '<div class="pt-card"><h2 class="pt-h1" style="font-size:18px">' + (window.isAdmin ? 'איפה טעה' : 'מה כדאי לחזור עליו') + '</h2>';
       if (!r.wrong.length) h += '<p class="pt-p">אין טעויות. כל הכבוד.</p>';
       r.wrong.forEach(function (i) {
         var q = t.q[i]; h += '<div class="pt-wr"><b>' + (i + 1) + '. ' + E(q.q) + '</b><div class="x">ענית: ' + E(q.a[S.ans[i]]) + '</div><div class="v">נכון: ' + E(q.a[0]) + '</div><div class="e">' + E(q.e) + '</div></div>';
@@ -236,8 +265,9 @@
       } catch (e) { }
     }
   }
+  var ROWS = [];
   function admin() {
-    V = 'sub'; var el = body(); el.innerHTML = head('תוצאות התלמידים · מכינה') + '<div class="pt-card" id="pt-adm">טוען…</div>';
+    V = 'sub'; var el = body(); el.innerHTML = head('תוצאות התלמידים') + '<div class="pt-card" id="pt-adm">טוען…</div>';
     var rows = [], left = 2;
     ['prep-pre', 'prep-post'].forEach(function (ty) {
       db.collection('quizAttempts').where('quizType', '==', ty).get().then(function (snap) {
@@ -245,14 +275,27 @@
       }).catch(function () { }).then(function () {
         if (--left) return;
         rows.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+        ROWS = rows;
         var h = '<table class="pt-tb"><tr><th>תלמיד</th><th>מבחן</th><th>ציון</th><th>תאריך</th></tr>';
-        rows.forEach(function (x) { h += '<tr><td>' + E(x.studentName) + '</td><td>' + (x._ty === 'prep-pre' ? 'מכינה' : 'סוף מכינה') + '</td><td>' + (x.correct != null ? x.correct + '/' + (x.total || 30) : x.overallScore + '%') + '</td><td>' + E(x.date) + '</td></tr>'; });
-        h += '</table>'; if (!rows.length) h = '<p class="pt-p">עדיין אין תוצאות.</p>';
-        var a = $('pt-adm'); if (a) a.innerHTML = h;
+        rows.forEach(function (x, i) { h += '<tr style="cursor:pointer" onclick="prepTests.detail(' + i + ')"><td>' + E(x.studentName) + '</td><td>' + (x._ty === 'prep-pre' ? 'מכינה' : 'סוף מכינה') + '</td><td>' + (x.correct != null ? x.correct + '/' + (x.total || 30) : x.overallScore + '%') + '</td><td>' + E(x.date) + '</td></tr>'; });
+        h += '</table><p class="pt-p" style="margin-top:10px;font-size:12px">לחיצה על שורה מציגה אילו שאלות נענו לא נכון.</p>';
+        if (!rows.length) h = '<p class="pt-p">עדיין אין תוצאות.</p>';
+        var a2 = $('pt-adm'); if (a2) a2.innerHTML = h;
       });
     });
   }
-  window.prepTests = { hub: hub, back: back, level: level, open: open, close: close, begin: begin, pick: pick, prev: prev, next: next, admin: admin, T: T };
+  function detail(i) {
+    var x = ROWS[i]; if (!x) return;
+    var h = head(x.studentName + ' · ' + (x._ty === 'prep-pre' ? 'מכינה' : 'סוף מכינה')) + '<div class="pt-card pt-score"><div class="pt-big">' + (x.correct != null ? x.correct : '?') + '<small> / ' + (x.total || 30) + '</small></div><div class="pt-sub">' + E(x.date) + '</div></div>';
+    h += '<div class="pt-card"><h2 class="pt-h1" style="font-size:18px">שאלות שנענו לא נכון</h2>';
+    var w = x.wrong;
+    if (!w) h += '<p class="pt-p">לניסיון הזה לא נשמר פירוט.</p>';
+    else if (!w.length) h += '<p class="pt-p">אין טעויות.</p>';
+    else w.forEach(function (q) { h += '<div class="pt-wr"><b>' + q.n + '. ' + E(q.q) + '</b><div class="x">ענה: ' + E(q.chosen) + '</div><div class="v">נכון: ' + E(q.correct) + '</div></div>'; });
+    h += '</div>';
+    V = 'sub'; body().innerHTML = h; $('calc-ptest').scrollTop = 0;
+  }
+  window.prepTests = { detail: detail, setStu: setStu, course: course, setCourseStu: setCourseStu, goCourse: goCourse, hub: hub, back: back, level: level, open: open, close: close, begin: begin, pick: pick, prev: prev, next: next, admin: admin, T: T };
 
   /* כרטיסים בעמוד הכלים: משכפלים את כרטיס "מבחן רמה" בלי לגעת בו */
   function addCards() {
