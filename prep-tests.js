@@ -238,10 +238,12 @@
     var el = $('calc-ptest'); if (el) el.classList.remove('active');
     var ap = $('app-screen'); if (ap) ap.style.display = '';
     try {
+      window.__ptDirect = true;
       window.showCalc('leveltest');
       if (window.isAdmin && SEL) { window.initLevelTest(); window.ltStartForStudent(SEL.id); window.ltBeginQuiz(); }
       else { window.initLevelTest(); window.ltBeginQuiz(); }
-    } catch (e) { }
+      window.__ptDirect = false;
+    } catch (e) { window.__ptDirect = false; }
   }
   function head(t, top) { return '<div class="pt-head"><button class="pt-back" onclick="prepTests.back()">›</button><div class="pt-ht">' + E(t) + '</div></div>'; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -363,6 +365,21 @@
     h += '</div>';
     V = 'sub'; body().innerHTML = h; $('calc-ptest').scrollTop = 0;
   }
+  /* אין יותר מסך בית ישן של מבחן הרמה: כל דרך אליו מובילה לעמוד "מבחנים" */
+  var _ltHome = window.ltRenderHome, _ltBack = window.ltBackNav;
+  window.ltRenderHome = function () { if (window.__ptDirect) return _ltHome && _ltHome(); setTimeout(hub, 0); };
+  window.ltBackNav = function () {
+    if (window.LT && LT.screen === 'quiz' && LT.index > 0) return _ltBack();
+    if (window.LT && LT.history && LT.history.length && LT.history[LT.history.length - 1] !== 'home') return _ltBack();
+    hub();
+  };
+  var _ppBack = window.ppBackNav;
+  window.ppBackNav = function () {
+    var r = _ppBack.apply(this, arguments);
+    setTimeout(function () { var a = document.querySelector('#calc-leveltest.active'); if (a && !document.querySelector('#calc-prep.active')) hub(); }, 50);
+    return r;
+  };
+  try { var ls = document.createElement('script'); ls.src = 'prep-course.js?t=' + Date.now(); document.body.appendChild(ls); } catch (e) { }
   window.prepTests = { detail: detail, setStu: setStu, course: course, pickSel: pickSel, prep: prep, hub: hub, back: back, level: level, open: open, close: close, begin: begin, pick: pick, prev: prev, next: next, admin: admin, T: T };
 
   /* כרטיסים בעמוד הכלים: משכפלים את כרטיס "מבחן רמה" בלי לגעת בו */
