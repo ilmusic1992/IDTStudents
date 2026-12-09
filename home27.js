@@ -247,6 +247,24 @@
         pc.insertBefore(wrap, pc.firstChild);
       }
     }
+    var ct = p.querySelector('.t27-contact');
+    if (ct && !ct.querySelector('.t27-help')) {
+      var tpl = ct.querySelector('a.link-btn'), ttl = p.querySelector('.link-section-title');
+      if (tpl && ttl) {
+        var groups = [['אתרי עזר', [['Perplexity Finance', 'https://www.perplexity.ai/finance/'], ['Finviz', 'https://finviz.com/'], ['GuruFocus', 'https://www.gurufocus.com/stock'], ['CME FedWatch', 'https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool']]],
+          ['תוכנות', [['TradingView', 'https://www.tradingview.com/pricing/?share_your_love=ilmusic1992'], ['ATAS', 'https://atas.net/'], ['NinjaTrader', 'https://ninjatrader.com/']]]];
+        var box = document.createElement('div'); box.className = 't27-help';
+        groups.forEach(function (g) {
+          var t = ttl.cloneNode(true); t.textContent = g[0]; box.appendChild(t);
+          g[1].forEach(function (l) {
+            var a = tpl.cloneNode(true); a.href = l[1]; a.target = '_blank'; a.rel = 'noopener'; a.removeAttribute('onclick');
+            while (a.firstChild) a.removeChild(a.firstChild);
+            a.appendChild(document.createTextNode(l[0] + ' ')); a.insertAdjacentHTML('beforeend', EXT_ICON); box.appendChild(a);
+          });
+        });
+        ct.appendChild(box);
+      }
+    }
     if (!p.querySelector('a[href*="tracktrade"]')) {
       var tz = [].filter.call(p.querySelectorAll('a.link-btn'), function (a) { return /tradezella/i.test(a.href); })[0];
       if (tz) { var n = tz.cloneNode(true); n.href = 'https://www.tracktrade.org/he'; n.dataset.t27 = '1'; n.childNodes[0].nodeValue = 'TrackTrade '; tz.parentNode.insertBefore(n, tz.nextSibling); }
@@ -274,6 +292,7 @@
     T + '.ext-name{font-size:14px}',
     T + '.section-title{margin:6px 0 12px;letter-spacing:.2em}',
     T + '.t27-contact,' + T + '.t27-ext{max-height:calc(100vh - 130px);overflow:hidden}',
+    T + '.t27-help .link-btn{padding:6px 12px !important;margin-bottom:6px !important;font-size:12.5px !important}' + T + '.t27-help .link-btn svg{width:13px;height:13px}',
     '}'
   ].join('');
   function applyTheme() { var on = window.isAdmin || window.T27_ALL; document.documentElement.classList.toggle('t27', !!on); document.body.classList.toggle('t27', !!on); if (on) { decorateTools(); decorateTools2(); } }
@@ -315,7 +334,12 @@
   })();
   function clearLogo() {
     try {
-      var i = document.querySelector('.app-header>img'); if (!i || i.getAttribute('data-clr') || !i.complete || !i.naturalWidth) return;
+      [].forEach.call(document.querySelectorAll('img[src^="data:image"]'), clearOne);
+    } catch (e) {}
+  }
+  function clearOne(i) {
+    try {
+      if (i.getAttribute('data-clr') || !i.complete || !i.naturalWidth || i.naturalWidth > 400) return;
       i.setAttribute('data-clr', '1');
       var c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
       var x = c.getContext('2d'); x.drawImage(i, 0, 0);
