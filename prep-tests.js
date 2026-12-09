@@ -122,7 +122,7 @@
   /* ───── עיצוב אחיד לכל מסכי "מבחנים": מבחן רמה, מכינה, תרגול פקודות, מבחן סיכום ───── */
   var G1 = 'background:rgba(255,255,255,.5) !important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(212,176,106,.4) !important;box-shadow:0 6px 18px rgba(90,70,30,.07) !important';
   var BTN = 'background:linear-gradient(180deg,#0f4a31,#07281c) !important;color:#f3dea0 !important;border:1px solid #d4b06a !important;border-radius:14px;box-shadow:0 6px 14px rgba(7,40,28,.25)';
-  var L = 'html.t27 #calc-leveltest', P = 'html.t27 #calc-prep';
+  var L = 'html.t27 :is(#calc-leveltest,#calc-ptest)', P = 'html.t27 #calc-prep';
   css.textContent += [
     /* מבחן רמה: מהכהה לעיצוב החדש */
     L + '.calc-screen.mc-dark{background:#f7f3ec url(home-bg.jpg?v=1) left top/cover fixed !important;color:#2b2415 !important}',
@@ -178,8 +178,8 @@
   css.textContent += '\n.pt-pick{position:relative;margin:0 0 14px}.pt-dd{position:absolute;right:0;left:0;top:100%;margin-top:4px;z-index:50;background:#fffdf8;border:1px solid rgba(212,176,106,.7);border-radius:12px;max-height:260px;overflow:auto;box-shadow:0 10px 24px rgba(80,60,20,.15)}.pt-dd:empty{display:none}.pt-dd div{padding:10px 14px;cursor:pointer;color:#0b3a27;font-weight:700}.pt-dd div:hover{background:rgba(212,176,106,.22)}';
   function ensureScreen() {
     var el = $('calc-ptest'); if (el) return el;
-    el = document.createElement('div'); el.id = 'calc-ptest'; el.className = 'calc-screen';
-    el.innerHTML = '<div class="pt-wrap" id="pt-body"></div>';
+    el = document.createElement('div'); el.id = 'calc-ptest'; el.className = 'calc-screen mc-dark';
+    el.innerHTML = '<div class="mc-calc-header"><button class="mc-back" onclick="prepTests.back()">‹</button><div class="mc-head-title" id="pt-title"></div></div><div class="mc-content" id="pt-body"></div>';
     document.body.appendChild(el); return el;
   }
   function body() { return $('pt-body'); }
@@ -193,7 +193,8 @@
   }
   /* רשימת המבחנים בתפריט. כדי להוסיף מבחן חדש בהמשך: מוסיפים פריט כאן (ומבחן ב-T). */
   var SEL = null; /* התלמיד שנבחר (מנהל) - נבחר פעם אחת בעמוד הראשי */
-  function item(t, fn) { return '<div class="pt-card" style="cursor:pointer;padding:22px 24px" onclick="' + fn + '"><div style="font-size:19px;font-weight:800;color:#0b3a27">' + E(t) + '</div></div>'; }
+  function item(t, fn) { return '<div class="lt-student-item" onclick="' + fn + '"><span>' + E(t) + '</span><span class="arrow">‹</span></div>'; }
+  function slide(h) { return '<div class="lt-slide">' + h + '</div>'; }
   function needStu() {
     if (!window.isAdmin || SEL) return false;
     var s = $('pt-q'); if (s) { s.style.borderColor = '#b4452f'; s.focus(); }
@@ -223,12 +224,12 @@
   }
   function hub() {
     V = 'hub'; show();
-    body().innerHTML = head('מבחנים') + (window.isAdmin ? picker() : '') + item('שוק ההון', 'prepTests.level()') + item('מכינה', 'prepTests.prep()') +
-      (window.isAdmin ? '<button class="pt-btn l" onclick="prepTests.admin()">תוצאות</button>' : '');
+    head('מבחנים');
+    body().innerHTML = slide((window.isAdmin ? picker() : '') + item('שוק ההון', 'prepTests.level()') + item('מכינה', 'prepTests.prep()') + (window.isAdmin ? item('תוצאות', 'prepTests.admin()') : ''));
   }
   function prep() {
-    V = 'sub'; show();
-    body().innerHTML = head('מכינה') + (window.isAdmin ? picker() : '') + item('מבחן פתיחה', "prepTests.open('pre')") + item('מבחן סיום', "prepTests.open('post')");
+    V = 'sub'; show(); head('מכינה');
+    body().innerHTML = slide((window.isAdmin ? picker() : '') + item('מבחן פתיחה', "prepTests.open('pre')") + item('מבחן סיום', "prepTests.open('post')"));
   }
   function level() {
     if (needStu()) return;
@@ -242,7 +243,7 @@
       window.__ptDirect = false;
     } catch (e) { window.__ptDirect = false; }
   }
-  function head(t, top) { return '<div class="pt-head"><button class="pt-back" onclick="prepTests.back()">›</button><div class="pt-ht">' + E(t) + '</div></div>'; }
+  function head(t) { var e = $('pt-title'); if (e) e.textContent = '🎓 ' + t; return ''; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function me() {
     var u = window.currentUser || {}; var s = (window.allStudents || []).filter(function (x) { return x.id === u.uid; })[0];
@@ -266,12 +267,14 @@
   function begin() { S.i = 0; S.ans = []; question(); }
   function question() {
     var t = T[S.w], q = t.q[S.i], o = S.order[S.i], n = t.q.length;
-    var h = head(t.name) + '<div class="pt-card pt-slide"><div class="pt-prog"><span>שאלה ' + (S.i + 1) + ' מתוך ' + n + '</span><span>' + Math.round(S.i / n * 100) + '%</span></div><div class="pt-track"><div class="pt-fill" style="width:' + (S.i / n * 100) + '%"></div></div>' +
-      '<div class="pt-cat">' + E(CATS[q.c]) + '</div><div class="pt-q">' + E(q.q) + '</div>';
-    o.forEach(function (k, p) { h += '<div class="pt-ans' + (S.ans[S.i] === k ? ' sel' : '') + '" onclick="prepTests.pick(' + k + ')"><i>' + LET[p] + '</i><span>' + E(q.a[k]) + '</span></div>'; });
-    h += '<div class="pt-row">' + (S.i > 0 ? '<button class="pt-btn l" onclick="prepTests.prev()">הקודמת</button>' : '') +
-      '<button class="pt-btn" id="pt-next" onclick="prepTests.next()"' + (S.ans[S.i] == null ? ' disabled' : '') + '>' + (S.i === n - 1 ? 'סיום ושליחה' : 'הבאה') + '</button></div></div>';
-    body().innerHTML = h; $('calc-ptest').scrollTop = 0;
+    head(t.name);
+    var pad = function (x) { return (x < 10 ? '0' : '') + x; };
+    var h = '<div class="lt-progress-wrap"><div class="lt-progress-label"><span>שאלה ' + pad(S.i + 1) + ' / ' + n + '</span><span>' + Math.round((S.i + 1) / n * 100) + '%</span></div><div class="lt-progress-track"><div class="lt-progress-fill" style="width:' + ((S.i + 1) / n * 100) + '%"></div></div></div>' +
+      '<div class="lt-cat-tag">' + E(CATS[q.c]) + '</div><div class="lt-question">' + E(q.q) + '</div><div class="lt-answers">';
+    o.forEach(function (k, p) { h += '<div class="lt-answer' + (S.ans[S.i] === k ? ' selected' : '') + '" onclick="prepTests.pick(' + k + ')"><span class="lt-answer-letter">' + LET[p] + '</span><span>' + E(q.a[k]) + '</span><span class="lt-answer-check">✓</span></div>'; });
+    h += '</div><div style="display:flex;gap:10px;margin-top:6px">' + (S.i > 0 ? '<button class="mc-btn" style="flex:1;opacity:.85" onclick="prepTests.prev()">הקודמת</button>' : '') +
+      '<button class="mc-btn" style="flex:2" id="pt-next" onclick="prepTests.next()"' + (S.ans[S.i] == null ? ' disabled' : '') + '>' + (S.i === n - 1 ? 'סיום ושליחה' : 'הבאה') + '</button></div>';
+    body().innerHTML = slide(h); $('calc-ptest').scrollTop = 0;
   }
   function pick(k) { S.ans[S.i] = k; question(); }
   function prev() { if (S.i > 0) { S.i--; question(); } }
@@ -289,7 +292,7 @@
   }
   function finish() {
     var r = compute(), m = who(), t = T[S.w];
-    body().innerHTML = head(t.name) + '<div class="pt-card"><div class="pt-score"><div class="pt-sub">מנתחים את התשובות…</div></div></div>';
+    body().innerHTML = slide('<div class="lt-analyzing">מנתחים את התשובות…</div>');
     var cs = {}; Object.keys(r.cats).forEach(function (k) { cs[k] = Math.round(r.cats[k].r / r.cats[k].n * 100); });
     var rec = { studentId: m.id, studentName: m.name, quizType: t.type, date: new Date().toISOString().split('T')[0], overallScore: Math.round(r.correct / r.total * 100), correct: r.correct, total: r.total, categoryScores: cs, answers: S.ans.map(function (a, i) { return a === 0 ? 1 : 0; }), wrong: r.wrong.map(function (i) { var q = t.q[i]; return { n: i + 1, q: q.q, chosen: q.a[S.ans[i]], correct: q.a[0], c: q.c }; }), testName: t.name, createdAt: firebase.firestore.FieldValue.serverTimestamp(), mentorId: (window.currentUser && currentUser.uid) || m.id };
     var done = function () { results(r); };
@@ -298,36 +301,34 @@
   function results(r) {
     var t = T[S.w], m = who(), pct = Math.round(r.correct / r.total * 100);
     var tier = pct >= 85 ? 'מצוין' : pct >= 65 ? 'טוב, יש בסיס' : pct >= 40 ? 'בדרך' : 'מתחילים מהבסיס, וזה בסדר גמור';
-    var h = head(t.name) + '<div class="pt-card pt-score"><div class="pt-big">' + r.correct + '<small> / ' + r.total + '</small></div><div class="pt-sub">' + tier + ' · ' + pct + '%</div><div id="pt-delta"></div></div>';
-    h += '<div class="pt-card"><h2 class="pt-h1" style="font-size:18px">לפי נושא</h2>';
-    Object.keys(r.cats).forEach(function (k) { var c = r.cats[k], p = Math.round(c.r / c.n * 100); h += '<div class="pt-cb"><div class="pt-cl"><span>' + E(CATS[k]) + '</span><span>' + c.r + '/' + c.n + '</span></div><div class="pt-ct"><div class="pt-cf' + (p < 60 ? ' w' : '') + '" style="width:' + p + '%"></div></div></div>'; });
-    h += '</div>';
+    head(t.name);
+    var h = '<div class="lt-score-hero"><div class="lt-score-big">' + r.correct + '/' + r.total + '</div><div class="lt-score-sub">' + E(m.name) + '</div><div class="lt-track-pill">' + tier + ' · ' + pct + '%</div><div id="pt-delta"></div></div>';
+    Object.keys(r.cats).forEach(function (k) { var c = r.cats[k], p = Math.round(c.r / c.n * 100); h += '<div class="lt-cat-bar-row"><div class="lt-cat-bar-label"><span>' + E(CATS[k]) + '</span><span>' + c.r + '/' + c.n + '</span></div><div class="lt-cat-bar-track"><div class="lt-cat-bar-fill ' + (p < 60 ? 'weak' : 'ok') + '" style="width:' + p + '%"></div></div></div>'; });
     if (S.w === 'post' || window.isAdmin) {
-      h += '<div class="pt-card"><h2 class="pt-h1" style="font-size:18px">' + (window.isAdmin ? 'איפה טעה' : 'מה כדאי לחזור עליו') + '</h2>';
-      if (!r.wrong.length) h += '<p class="pt-p">אין טעויות. כל הכבוד.</p>';
+      h += '<div class="lt-section-lbl">' + (window.isAdmin ? 'איפה טעה' : 'מה כדאי לחזור עליו') + '</div>';
+      if (!r.wrong.length) h += '<div class="lt-empty">אין טעויות. כל הכבוד.</div>';
       r.wrong.forEach(function (i) {
-        var q = t.q[i]; h += '<div class="pt-wr"><b>' + (i + 1) + '. ' + E(q.q) + '</b><div class="x">ענית: ' + E(q.a[S.ans[i]]) + '</div><div class="v">נכון: ' + E(q.a[0]) + '</div><div class="e">' + E(q.e) + '</div></div>';
+        var q = t.q[i]; h += '<div class="lt-wrong-card"><div class="lt-wrong-q">' + (i + 1) + '. ' + E(q.q) + '</div><div class="lt-wrong-ans">ענית: ' + E(q.a[S.ans[i]]) + '</div><div class="lt-wrong-correct">נכון: ' + E(q.a[0]) + '</div><div class="lt-attempt-meta">' + E(q.e) + '</div></div>';
       });
-      h += '</div>';
     } else {
-      h += '<div class="pt-card"><p class="pt-p">התשובות הנכונות יוצגו במבחן הסיום, אחרי שתלמדו את החומר, כדי שתוכלו לראות כמה התקדמתם.</p></div>';
+      h += '<div class="lt-empty">התשובות הנכונות יוצגו במבחן הסיום, אחרי שתלמדו את החומר, כדי שתוכלו לראות כמה התקדמתם.</div>';
     }
-    h += '<button class="pt-btn" onclick="prepTests.hub()">חזרה למבחנים</button>';
-    body().innerHTML = h; $('calc-ptest').scrollTop = 0;
+    h += '<button class="mc-btn" onclick="prepTests.hub()">חזרה למבחנים</button>';
+    body().innerHTML = slide(h); $('calc-ptest').scrollTop = 0;
     if (S.w === 'post') {
       try {
         db.collection('quizAttempts').where('studentId', '==', m.id).get().then(function (snap) {
           var pre = null; snap.forEach(function (d) { var x = d.data(); if (x.quizType === 'prep-pre' && (!pre || String(x.date) >= String(pre.date))) pre = x; });
           var el = $('pt-delta'); if (!el || !pre) return;
           var d = r.correct - (pre.correct != null ? pre.correct : 0);
-          el.innerHTML = '<div class="pt-delta">במבחן הפתיחה: ' + (pre.correct != null ? pre.correct : 0) + '/' + (pre.total || 30) + ' · ' + (d > 0 ? 'שיפור של ' + d + ' שאלות' : d === 0 ? 'ללא שינוי' : 'ירידה של ' + (-d) + ' שאלות') + '</div>';
+          el.innerHTML = '<div class="lt-track-pill" style="margin-top:8px">במבחן הפתיחה: ' + (pre.correct != null ? pre.correct : 0) + '/' + (pre.total || 30) + ' · ' + (d > 0 ? 'שיפור של ' + d + ' שאלות' : d === 0 ? 'ללא שינוי' : 'ירידה של ' + (-d) + ' שאלות') + '</div>';
         });
       } catch (e) { }
     }
   }
   var ROWS = [];
   function admin() {
-    V = 'sub'; var el = body(); el.innerHTML = head('תוצאות התלמידים') + '<div class="pt-card" id="pt-adm">טוען…</div>';
+    V = 'sub'; head('תוצאות'); var el = body(); el.innerHTML = slide('<div id="pt-adm" class="lt-analyzing">טוען…</div>');
     var rows = [], left = 2;
     ['prep-pre', 'prep-post'].forEach(function (ty) {
       db.collection('quizAttempts').where('quizType', '==', ty).get().then(function (snap) {
@@ -336,24 +337,23 @@
         if (--left) return;
         rows.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
         ROWS = rows;
-        var h = '<table class="pt-tb"><tr><th>תלמיד</th><th>מבחן</th><th>ציון</th><th>תאריך</th></tr>';
-        rows.forEach(function (x, i) { h += '<tr style="cursor:pointer" onclick="prepTests.detail(' + i + ')"><td>' + E(x.studentName) + '</td><td>' + (x._ty === 'prep-pre' ? 'מכינה' : 'סוף מכינה') + '</td><td>' + (x.correct != null ? x.correct + '/' + (x.total || 30) : x.overallScore + '%') + '</td><td>' + E(x.date) + '</td></tr>'; });
-        h += '</table><p class="pt-p" style="margin-top:10px;font-size:12px">לחיצה על שורה מציגה אילו שאלות נענו לא נכון.</p>';
-        if (!rows.length) h = '<p class="pt-p">עדיין אין תוצאות.</p>';
-        var a2 = $('pt-adm'); if (a2) a2.innerHTML = h;
+        var h = '';
+        rows.forEach(function (x, i) { h += '<div class="lt-attempt-row" onclick="prepTests.detail(' + i + ')"><div><div class="lt-attempt-name">' + E(x.studentName) + '</div><div class="lt-attempt-meta">' + (x._ty === 'prep-pre' ? 'מכינה' : 'סוף מכינה') + ' · ' + E(x.date) + '</div></div><div class="lt-attempt-score">' + (x.correct != null ? x.correct + '/' + (x.total || 30) : x.overallScore + '%') + '</div></div>'; });
+        if (!rows.length) h = '<div class="lt-empty">עדיין אין תוצאות.</div>';
+        var a2 = $('pt-adm'); if (a2) { a2.className = ''; a2.innerHTML = h; }
       });
     });
   }
   function detail(i) {
     var x = ROWS[i]; if (!x) return;
-    var h = head(x.studentName + ' · ' + (x._ty === 'prep-pre' ? 'מכינה' : 'סוף מכינה')) + '<div class="pt-card pt-score"><div class="pt-big">' + (x.correct != null ? x.correct : '?') + '<small> / ' + (x.total || 30) + '</small></div><div class="pt-sub">' + E(x.date) + '</div></div>';
-    h += '<div class="pt-card"><h2 class="pt-h1" style="font-size:18px">שאלות שנענו לא נכון</h2>';
+    head(x.studentName + ' · ' + (x._ty === 'prep-pre' ? 'מכינה' : 'סוף מכינה'));
+    var h = '<div class="lt-score-hero"><div class="lt-score-big">' + (x.correct != null ? x.correct : '?') + '/' + (x.total || 30) + '</div><div class="lt-score-sub">' + E(x.date) + '</div></div>';
+    h += '<div class="lt-section-lbl">שאלות שנענו לא נכון</div>';
     var w = x.wrong;
-    if (!w) h += '<p class="pt-p">לניסיון הזה לא נשמר פירוט.</p>';
-    else if (!w.length) h += '<p class="pt-p">אין טעויות.</p>';
-    else w.forEach(function (q) { h += '<div class="pt-wr"><b>' + q.n + '. ' + E(q.q) + '</b><div class="x">ענה: ' + E(q.chosen) + '</div><div class="v">נכון: ' + E(q.correct) + '</div></div>'; });
-    h += '</div>';
-    V = 'sub'; body().innerHTML = h; $('calc-ptest').scrollTop = 0;
+    if (!w) h += '<div class="lt-empty">לניסיון הזה לא נשמר פירוט.</div>';
+    else if (!w.length) h += '<div class="lt-empty">אין טעויות.</div>';
+    else w.forEach(function (q) { h += '<div class="lt-wrong-card"><div class="lt-wrong-q">' + q.n + '. ' + E(q.q) + '</div><div class="lt-wrong-ans">ענה: ' + E(q.chosen) + '</div><div class="lt-wrong-correct">נכון: ' + E(q.correct) + '</div></div>'; });
+    V = 'sub'; body().innerHTML = slide(h); $('calc-ptest').scrollTop = 0;
   }
   /* אין יותר מסך בית ישן של מבחן הרמה: כל דרך אליו מובילה לעמוד "מבחנים" */
   var _ltHome = window.ltRenderHome, _ltBack = window.ltBackNav;
