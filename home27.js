@@ -304,6 +304,7 @@
     });
   }
   css2.textContent += [
+    'html.t27 .link-btn svg:not(.t27-ico){display:none !important}',
     T + '.link-btn svg.t27-ico{width:15px;height:15px;margin:0 0 0 8px;color:#a8873f;flex:none;vertical-align:middle}',
     /* לוגו שקוף וגדול */
     '.t27 .app-header>img{mix-blend-mode:multiply;height:46px !important;width:auto !important;max-width:none !important;background:transparent !important;object-fit:contain}',
