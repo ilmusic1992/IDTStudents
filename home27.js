@@ -70,6 +70,66 @@
   ].join('');
   document.head.appendChild(css);
 
+  var css2 = document.createElement('style');
+  css2.textContent = [
+    /* לוגו */
+    '.h27-logo{align-items:center}.h27-logo b:before{display:none}.h27-logo b{letter-spacing:-1px;gap:0}.h27-logo b i{color:#22c55e;font-style:normal}',
+    '.h27-logo small{font-size:11px;letter-spacing:2.4px;direction:ltr;text-transform:uppercase;color:#4b5563;margin-top:4px}',
+    /* ממורכז */
+    '.h27 h1{justify-content:center;text-align:center}.h27 .sub{text-align:center}.h27 h2{text-align:center}',
+    /* תמונה: חיתוך נקי עם עיקול */
+    '.h27-hero{display:block;min-height:clamp(250px,34vh,330px)}',
+    '.h27-hero .img{position:absolute;top:0;bottom:0;left:0;width:60%;flex:none}.h27-hero .img:after{display:none}',
+    '.h27-hero .tx{position:relative;width:55%;box-sizing:border-box;min-height:inherit;border-radius:120px 0 0 120px/50% 0 0 50%;box-shadow:-16px 0 30px rgba(40,70,40,.16);padding:22px 22px 22px 48px;background:linear-gradient(135deg,#e9f3e7,#f6faf3)}',
+    /* מסך מלא במחשב, בלי גלילה */
+    '.h27.web{display:flex;flex-direction:column;padding:0 56px 22px;min-height:100vh}',
+    '.h27.web .h27-adm{position:absolute;top:6px;left:56px;right:56px;padding:0;z-index:6}',
+    '.h27.web .h27-top{padding:46px 0 4px;border:0}.h27.web .h27-nav{top:50px}',
+    '.h27.web h1{font-size:clamp(32px,5.2vh,46px);margin:6px 0 2px}.h27.web .sub{font-size:clamp(17px,2.6vh,22px);margin-bottom:clamp(10px,2.4vh,22px)}',
+    '.h27.web .h27-g{flex:1;align-content:center;max-width:1060px;margin:0 auto;width:100%}',
+    '.h27.web .h27-hero{min-height:clamp(260px,38vh,360px)}.h27.web .h27-hero .tt{font-size:clamp(32px,6vh,50px)}.h27.web .h27-hero .tx{padding:28px 30px 28px 70px}',
+    '.h27.web .h27-go{font-size:clamp(18px,2.6vh,22px);padding:clamp(12px,2vh,17px);min-width:0;width:100%}',
+    '.h27.web h2{font-size:clamp(20px,3vh,26px);margin:0 0 10px}.h27.web .h27-tl{gap:16px}.h27.web .h27-t{min-height:clamp(110px,18vh,160px);padding:12px}.h27.web .h27-t svg:not(.x){width:clamp(46px,7vh,66px);height:auto}',
+    '.h27.web .h27-row{padding:clamp(12px,2vh,18px) 18px;margin-top:14px}.h27.web .h27-rt b{font-size:clamp(18px,2.6vh,22px)}.h27.web .h27-rt div{font-size:clamp(14px,2.2vh,18px)}',
+    /* הנפשה בסגנון פלאש */
+    '@keyframes h27up{0%{opacity:0;transform:translateY(28px) scale(.95)}60%{opacity:1;transform:translateY(-5px) scale(1.01)}100%{opacity:1;transform:none}}',
+    '@keyframes h27fill{from{width:0}}@keyframes h27wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(18deg)}20%,40%{transform:rotate(-10deg)}}',
+    '@keyframes h27shine{0%{left:-60%}55%,100%{left:140%}}@keyframes h27float{50%{transform:translateY(-6px)}}',
+    '.h27-top{animation:h27up .6s cubic-bezier(.2,.8,.3,1) backwards}.h27 h1{animation:h27up .7s .08s cubic-bezier(.2,.8,.3,1) backwards}.h27 .sub{animation:h27up .7s .16s cubic-bezier(.2,.8,.3,1) backwards}',
+    '.h27-hero{animation:h27up .8s .24s cubic-bezier(.2,.8,.3,1) backwards}.h27-task{animation:h27up .7s .34s backwards}.h27-tiles{animation:h27up .7s .42s cubic-bezier(.2,.8,.3,1) backwards}.h27-rows{animation:h27up .7s .52s cubic-bezier(.2,.8,.3,1) backwards}',
+    '.h27-nav div{transition:background .25s,color .25s,transform .25s cubic-bezier(.3,1.6,.5,1)}.h27-nav div:hover{transform:translateY(-2px)}',
+    '.h27-pg i{animation:h27fill 1.3s .7s cubic-bezier(.2,.8,.3,1) backwards}',
+    '.h27 h1 span{display:inline-block;transform-origin:70% 70%;animation:h27wave 2.4s 1.2s infinite}',
+    '.h27-go{position:relative;overflow:hidden;transition:transform .2s}.h27-go:hover{transform:translateY(-2px)}.h27-go:active{transform:scale(.97)}',
+    '.h27-go:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:h27shine 3.6s 1.6s infinite}',
+    '.h27-t svg{animation:h27float 3.4s ease-in-out infinite}.h27-t:nth-child(2) svg{animation-delay:.7s}',
+    '.h27-t,.h27-row{transition:transform .28s cubic-bezier(.3,1.5,.5,1),box-shadow .28s}.h27-t:hover,.h27-row:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(0,0,0,.13)}.h27-t:active,.h27-row:active{transform:scale(.97)}',
+    /* ───── ערכת עיצוב לכל האתר (t27) ───── */
+    '@keyframes t27in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}@keyframes t27pop{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}',
+    'html.t27{background:#f7f3ec url(home-bg.jpg?v=1) left top/cover fixed}html.t27 body{background:transparent}',
+    '.t27 .app-header{background:transparent;border:0;box-shadow:none}.t27 .header-title{font-weight:900}',
+    '.t27 .greeting-banner{background:transparent;color:#111;text-align:center;box-shadow:none;border-radius:0}.t27 .greeting-banner *{color:#111}.t27 .greeting-sub,.t27 .greeting-date{color:#6b6b6b !important}.t27 .greeting-name{font-size:34px;font-weight:900}',
+    '.t27 .card,.t27 .stat-card,.t27 .student-card,.t27 .trading-card,.t27 .lesson-card{border:0;border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.07);background:#fff}',
+    '.t27 .bottom-nav{background:rgba(255,255,255,.96);border-top:0;border-radius:26px 26px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.07)}',
+    '.t27 .page.active{animation:t27in .5s cubic-bezier(.2,.8,.3,1)}',
+    '.t27 .card,.t27 .stat-card,.t27 .student-card,.t27 .lesson-card,.t27 .trading-card{animation:t27in .55s cubic-bezier(.2,.8,.3,1) backwards}',
+    '.t27 .student-card:nth-child(2),.t27 .stat-card:nth-child(2),.t27 .lesson-card:nth-child(2){animation-delay:.06s}.t27 .student-card:nth-child(3),.t27 .lesson-card:nth-child(3){animation-delay:.12s}.t27 .student-card:nth-child(4),.t27 .lesson-card:nth-child(4){animation-delay:.18s}.t27 .student-card:nth-child(n+5),.t27 .lesson-card:nth-child(n+5){animation-delay:.24s}',
+    '.t27 .student-card,.t27 .lesson-card,.t27 .stat-card{transition:transform .25s cubic-bezier(.3,1.5,.5,1),box-shadow .25s}.t27 .student-card:hover,.t27 .lesson-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.12)}',
+    '.t27 .modal{animation:t27pop .38s cubic-bezier(.2,1.4,.4,1)}.t27 .nav-item{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.t27 .nav-item:active{transform:scale(.9)}',
+    '@media (min-width:900px){',
+    'body.t27{max-width:1180px;margin:0 auto}',
+    '.t27 .bottom-nav{top:12px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:auto;max-width:680px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.1);padding:6px}',
+    '.t27 .nav-item{flex-direction:row;gap:8px;padding:10px 24px}',
+    '.t27 .app-header{padding-top:78px}',
+    '.t27 #students-home-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}',
+    '}',
+    '@media (prefers-reduced-motion:reduce){.h27 *,.t27 *{animation:none !important;transition:none !important}}'
+  ].join('');
+  document.head.appendChild(css2);
+
+  function applyTheme() { var on = window.isAdmin || window.T27_ALL; document.documentElement.classList.toggle('t27', !!on); document.body.classList.toggle('t27', !!on); }
+  setInterval(applyTheme, 1500); applyTheme();
+
   function nextTopic(s) {
     var c = C(), t = c.trk(s);
     if (t === 'course') { for (var i = 0; i < c.ANCHORS.length; i++) if (!(s.anchors && s.anchors['a' + i])) return c.ANCHORS[i]; return c.ANCHORS[7]; }
@@ -97,7 +157,7 @@
     var opts = (window.allStudents || []).filter(function (x) { return !x.archived; }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === s.id ? ' selected' : '') + '>' + c.E(window.adminName ? adminName(x) : x.name) + '</option>'; }).join('');
     var web = home27.web != null ? home27.web : window.innerWidth >= 900;
     var h = '<div class="h27' + (web ? ' web' : '') + '"><div class="h27-adm"><button class="h27-x" onclick="document.getElementById(\'h27-ov\').remove()">סגור תצוגה</button><span><button class="h27-x" style="background:' + (web ? '#9ca3af' : '#111') + '" onclick="home27.view(false)">📱 טלפון</button> <button class="h27-x" style="background:' + (web ? '#111' : '#9ca3af') + '" onclick="home27.view(true)">🖥 מחשב</button></span><select onchange="home27.open(this.value)">' + opts + '</select></div>' +
-      '<div class="h27-top"><div class="h27-logo"><b>IDT</b><small>איתמר דיי טריידינג</small></div><div class="h27-av">' + c.E(nm.charAt(0).toUpperCase()) + '</div></div>' +
+      '<div class="h27-top"><div class="h27-logo"><b><i>I</i>DT</b><small>Itamar Day Trading</small></div><div class="h27-av">' + c.E(nm.charAt(0).toUpperCase()) + '</div></div>' +
       '<h1>טוב שחזרת, ' + c.E(first) + ' <span style="font-size:30px">👋</span></h1><div class="sub">ממשיכים מאיפה שעצרת</div>' +
       '<div class="h27-g"><div class="h27-hero"><div class="tx"><small>השיעור שלך</small><div class="tt">' + c.E(nextTopic(s)) + '</div>' + (total ? '<div class="ln">שיעור ' + Math.min(count + 1, total) + ' מתוך ' + total + '</div>' : '') + '<div class="h27-pg"><i style="width:' + pct + '%"></i></div><button class="h27-go" onclick="home27.go(\'lessons\')">המשך לשיעור</button></div><div class="img"></div></div>';
     if (tasks) h += '<div class="h27-task"><b>🎯 המשימה שלי השבוע</b><div>' + c.E(tasks.task) + '</div></div>';
