@@ -20,8 +20,8 @@
 
   var css = document.createElement('style');
   css.textContent = [
-    '.h27-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;display:flex;justify-content:center;align-items:flex-start;overflow:auto}',
-    '.h27{background:radial-gradient(circle at 0 0,#fff4d6 0,rgba(255,244,214,0) 45%),#faf6ef;width:100%;max-width:430px;min-height:100vh;direction:rtl;font-family:Heebo,sans-serif;padding:0 20px 100px;box-sizing:border-box;position:relative;color:#111}',
+    '.h27-ov{position:fixed;inset:0;background:#f7f3ec url(home-bg.jpg?v=1) left top/cover no-repeat;z-index:9998;display:flex;justify-content:center;align-items:flex-start;overflow:auto}',
+    '.h27{background:transparent;width:100%;max-width:430px;min-height:100vh;direction:rtl;font-family:Heebo,sans-serif;padding:0 20px 100px;box-sizing:border-box;position:relative;color:#111}',
     '.h27-adm{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}',
     '.h27-adm select{border:1.5px solid #d1d5db;border-radius:8px;padding:5px;font:600 12px Heebo;max-width:55%}',
     '.h27-x{background:#111;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:700 12px Heebo;cursor:pointer}',
@@ -53,7 +53,7 @@
     '.h27-g{display:grid;grid-template-areas:"hero" "task" "tiles" "rows"}',
     '.h27-hero{grid-area:hero}.h27-task{grid-area:task}.h27-tiles{grid-area:tiles}.h27-rows{grid-area:rows}',
     /* ───── גרסת מחשב ───── */
-    '.h27.web{max-width:1180px;padding:0 56px 60px;background:radial-gradient(circle at 100% 0,#fff4d6 0,rgba(255,244,214,0) 40%),radial-gradient(circle at 0 100%,#e9f3e7 0,rgba(233,243,231,0) 40%),#faf6ef}',
+    '.h27.web{max-width:1180px;padding:0 56px 60px}',
     '.h27.web .h27-adm{padding:10px 0}',
     '.h27.web .h27-top{padding:22px 0 18px;position:relative}.h27.web .h27-logo b{font-size:44px}.h27.web .h27-logo b:before{height:36px}.h27.web .h27-av{width:52px;height:52px}',
     '.h27.web .h27-nav{position:absolute;top:66px;bottom:auto;height:auto;left:50%;transform:translateX(-50%);margin:0;padding:6px;background:#fff;border:1px solid #e5e7eb;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.06);gap:4px;width:auto}',
