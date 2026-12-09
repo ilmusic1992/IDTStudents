@@ -133,6 +133,7 @@
     '.t27 .app-header{padding-top:78px}',
     '.t27 #students-home-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}',
     '}',
+    '.h27.web .h27-hero{min-height:clamp(200px,26vh,260px)}.h27.web .h27-t{min-height:clamp(100px,14.5vh,135px)}.h27.web .h27-t svg:not(.x){width:clamp(40px,6vh,56px)}.h27.web .h27-g{gap:12px}.h27.web .h27-row{padding:10px 16px}.h27.web .sub{margin-bottom:clamp(8px,1.6vh,16px)}.h27.web{padding-bottom:12px}',
     '@media (prefers-reduced-motion:reduce){.h27 *,.t27 *{animation:none !important;transition:none !important}}'
   ].join('');
   document.head.appendChild(css2);
