@@ -269,8 +269,42 @@
       var tz = [].filter.call(p.querySelectorAll('a.link-btn'), function (a) { return /tradezella/i.test(a.href); })[0];
       if (tz) { var n = tz.cloneNode(true); n.href = 'https://www.tracktrade.org/he'; n.dataset.t27 = '1'; n.childNodes[0].nodeValue = 'TrackTrade '; tz.parentNode.insertBefore(n, tz.nextSibling); }
     }
+    sideIcons(p);
+  }
+  /* אייקון קטן אחיד (קו זהב) לכל קישור בצדדים */
+  var SI = {
+    phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    chat: '<path d="M21 12a8 8 0 01-11.5 7.2L4 20l1-4.4A8 8 0 1121 12z"/>',
+    users: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c3 .2 5 2.2 5 5.8"/>',
+    play: '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/>',
+    cam: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6"/>',
+    book: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/>',
+    scale: '<path d="M12 4v16M6 20h12M5 8h14"/><path d="M5 8l-3 6a3 3 0 006 0zM19 8l-3 6a3 3 0 006 0z"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 016 0"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+    bars: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+    pct: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',
+    candles: '<path d="M7 4v16M17 4v16"/><rect x="5" y="8" width="4" height="7"/><rect x="15" y="6" width="4" height="9"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'
+  };
+  var SIM = [[/^tel:/, 'phone'], [/^mailto:/, 'mail'], [/chat\.whatsapp/, 'users'], [/wa\.me/, 'chat'], [/youtube/, 'play'], [/instagram/, 'cam'], [/tradereport|tradezella|tracktrade/, 'book'], [/stockshunter|antar|propfirm/, 'scale'], [/investing|forexfactory/, 'cal'], [/shopify/, 'bag'], [/perplexity/, 'search'], [/finviz/, 'grid'], [/gurufocus/, 'bars'], [/cmegroup/, 'pct'], [/tradingview/, 'candles'], [/atas\.net/, 'layers'], [/ninjatrader/, 'monitor']];
+  function sideIcons(p) {
+    [].forEach.call(p.querySelectorAll('.t27-contact a.link-btn,.t27-ext a.link-btn'), function (a) {
+      if (a.dataset.ico) return;
+      var h = a.getAttribute('href') || '', k = null;
+      SIM.some(function (m) { if (m[0].test(h)) { k = m[1]; return true; } });
+      if (!k) return;
+      a.dataset.ico = '1';
+      var f = a.firstChild; if (f && f.nodeType === 3) f.nodeValue = f.nodeValue.replace(/^[^֐-׿A-Za-z0-9]+/, '');
+      a.insertAdjacentHTML('afterbegin', '<svg class="t27-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + SI[k] + '</svg>');
+    });
   }
   css2.textContent += [
+    T + '.link-btn svg.t27-ico{width:15px;height:15px;margin:0 0 0 8px;color:#a8873f;flex:none;vertical-align:middle}',
     /* לוגו שקוף וגדול */
     '.t27 .app-header>img{mix-blend-mode:multiply;height:46px !important;width:auto !important;max-width:none !important;background:transparent !important;object-fit:contain}',
     '@media (min-width:900px){.t27 .app-header>img{height:62px !important}}',

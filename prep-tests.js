@@ -122,7 +122,7 @@
   /* ───── עיצוב אחיד לכל מסכי "מבחנים": מבחן רמה, מכינה, תרגול פקודות, מבחן סיכום ───── */
   var G1 = 'background:rgba(255,255,255,.5) !important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(212,176,106,.4) !important;box-shadow:0 6px 18px rgba(90,70,30,.07) !important';
   var BTN = 'background:linear-gradient(180deg,#0f4a31,#07281c) !important;color:#f3dea0 !important;border:1px solid #d4b06a !important;border-radius:14px;box-shadow:0 6px 14px rgba(7,40,28,.25)';
-  var L = 'html.t27 :is(#calc-leveltest,#calc-ptest)', P = 'html.t27 #calc-prep';
+  var L = 'html.t27 :is(#calc-leveltest,#calc-ptest,#calc-mc)', P = 'html.t27 #calc-prep';
   css.textContent += [
     /* מבחן רמה: מהכהה לעיצוב החדש */
     L + '.calc-screen.mc-dark{background:#f7f3ec url(home-bg.jpg?v=1) left top/cover fixed !important;color:#2b2415 !important}',
@@ -148,6 +148,9 @@
     L + ' .lt-track-pill{background:rgba(15,74,49,.1) !important;border-color:#0f4a31 !important;color:#0b3a27 !important}',
     L + ' .lt-spinner{border-color:rgba(212,176,106,.3) !important;border-top-color:#0f4a31 !important}',
     L + ' .mc-btn{' + BTN + ' !important}',
+    L + ' .mc-input-row label,' + L + ' .mc-r-label,' + L + ' .mc-s-label{color:#8a6d2f !important}',
+    L + ' .mc-result-big,' + L + ' .mc-result-sm{' + G1 + ';border-radius:16px !important;color:#2b2415 !important}',
+    L + ' .mc-r-num,' + L + ' .mc-s-val{color:#0b3a27 !important}',
     L + ' .mc-input-row input,' + L + ' .mc-input-row select{background:rgba(255,255,255,.7) !important;border:1px solid rgba(212,176,106,.5) !important;color:#2b2415 !important;border-radius:12px !important}',
     /* מכינה: מסך הבית, פרקים, שאלות */
     P + ' .pp-shell{background:transparent !important;width:100%;max-width:760px;margin:0 auto;box-sizing:border-box}',
