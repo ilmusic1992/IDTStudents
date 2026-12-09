@@ -34,7 +34,7 @@
     '.h27 .sub{font-size:21px;color:#6b6b6b;margin-bottom:22px}',
     '.h27-hero{position:relative;display:flex;border-radius:28px;overflow:hidden;background:#e7f1e5;box-shadow:0 10px 28px rgba(60,80,50,.15),0 0 0 1px rgba(255,255,255,.6) inset;min-height:250px}',
     '.h27-hero .tx{flex:1 1 56%;padding:20px 20px 20px 16px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,#e9f3e7,#f6faf3);border-radius:0 0 0 0;position:relative;z-index:2;clip-path:none}',
-    '.h27-hero .img{flex:0 0 46%;background:url(home-hero.jpg) center/cover no-repeat;position:relative}',
+    '.h27-hero .img{flex:0 0 46%;background:url(home-hero.jpg?v=2) 40% 55%/cover no-repeat;position:relative}',
     '.h27-hero .img:after{content:"";position:absolute;inset:0 0 0 auto;width:60px;background:linear-gradient(90deg,rgba(233,243,231,0),#e9f3e7)}',
     '.h27-hero small{font-size:20px;color:#2b2b2b}.h27-hero .tt{font-size:34px;font-weight:900;margin:8px 0 6px;line-height:1.1}',
     '.h27-hero .ln{font-size:19px;color:#374151}',
