@@ -175,6 +175,7 @@
   ].join('\n');
   document.head.appendChild(css);
 
+  css.textContent += '\n.pt-pick{position:relative;margin:0 0 14px}.pt-dd{position:absolute;right:0;left:0;top:100%;margin-top:4px;z-index:50;background:#fffdf8;border:1px solid rgba(212,176,106,.7);border-radius:12px;max-height:260px;overflow:auto;box-shadow:0 10px 24px rgba(80,60,20,.15)}.pt-dd:empty{display:none}.pt-dd div{padding:10px 14px;cursor:pointer;color:#0b3a27;font-weight:700}.pt-dd div:hover{background:rgba(212,176,106,.22)}';
   function ensureScreen() {
     var el = $('calc-ptest'); if (el) return el;
     el = document.createElement('div'); el.id = 'calc-ptest'; el.className = 'calc-screen';
@@ -195,43 +196,39 @@
   function item(t, fn) { return '<div class="pt-card" style="cursor:pointer;padding:22px 24px" onclick="' + fn + '"><div style="font-size:19px;font-weight:800;color:#0b3a27">' + E(t) + '</div></div>'; }
   function needStu() {
     if (!window.isAdmin || SEL) return false;
-    var s = document.querySelector('#pt-body .pt-sel'); if (s) { s.style.borderColor = '#b4452f'; s.focus(); }
+    var s = $('pt-q'); if (s) { s.style.borderColor = '#b4452f'; s.focus(); }
     return true;
-  }
-  function pickSel(id) { var s2 = studs().filter(function (x) { return x.id === id; })[0]; SEL = id ? { id: id, name: s2 ? (s2.name || s2.email) : '' } : null; var s = document.querySelector('#pt-body .pt-sel'); if (s) s.style.borderColor = ''; }
-  function hub() {
-    V = 'hub'; show();
-    var h = head('מבחנים');
-    if (window.isAdmin) {
-      h += '<div class="pt-card"><p class="pt-p" style="font-weight:800;margin-bottom:8px">תלמיד</p>' + stuSelect('prepTests.pickSel(this.value)') + '</div>';
-    }
-    h += item('מבחן שוק ההון', 'prepTests.level()') + item('מכינה', 'prepTests.prep()') + item('תרגול פקודות', 'prepTests.course()');
-    if (window.isAdmin) h += '<button class="pt-btn l" onclick="prepTests.admin()">תוצאות</button>';
-    body().innerHTML = h;
-    if (SEL) { var s = document.querySelector('#pt-body .pt-sel'); if (s) s.value = SEL.id; }
-  }
-  function prep() {
-    if (needStu()) return;
-    V = 'sub';
-    body().innerHTML = head('מכינה') + item('מבחן פתיחה', "prepTests.open('pre')") + item('מבחן סיום', "prepTests.open('post')");
-  }
-  function course() {
-    if (needStu()) return;
-    var m = window.isAdmin ? SEL : me();
-    level2(m.id, m.name, true);
-  }
-  function level2(id, name, practice) {
-    var el = $('calc-ptest'); if (el) el.classList.remove('active');
-    var ap = $('app-screen'); if (ap) ap.style.display = '';
-    try { window.ppEnter(id, name); if (practice) setTimeout(function () { try { window.ppOpenChapter('ch-practice'); } catch (e) { } }, 500); } catch (e) { alert('לא ניתן לפתוח את המכינה: ' + e.message); }
   }
   function studs() {
     return (window.allStudents || []).filter(function (x) { return !x.archived; }).slice().sort(function (a, b) { return String(a.name || a.email || '').localeCompare(String(b.name || b.email || ''), 'he'); });
   }
-  function stuSelect(onch) {
-    var h = '<select class="pt-sel" onchange="' + onch + '"><option value="">בחרו תלמיד…</option>';
-    studs().forEach(function (x) { h += '<option value="' + E(x.id) + '">' + E(x.name || x.email || x.id) + '</option>'; });
-    return h + '</select>';
+  function nm(x) { return x.name || x.email || x.id; }
+  /* בחירת תלמיד עם חיפוש בהקלדה, בכותרת */
+  function picker() {
+    return '<div class="pt-pick"><input id="pt-q" class="pt-sel" placeholder="חיפוש תלמיד – התחילו להקליד שם…" autocomplete="off" value="' + E(SEL ? SEL.name : '') + '" oninput="prepTests.find(this.value)" onfocus="prepTests.find(this.value)"><div id="pt-dd" class="pt-dd"></div></div>';
+  }
+  function find(q) {
+    q = String(q || '').trim().toLowerCase();
+    if (SEL && q !== SEL.name.toLowerCase()) SEL = null;
+    var dd = $('pt-dd'); if (!dd) return;
+    if (SEL) { dd.innerHTML = ''; return; }
+    var list = studs().filter(function (x) { return !q || nm(x).toLowerCase().indexOf(q) >= 0 || String(x.email || '').toLowerCase().indexOf(q) >= 0; }).slice(0, 8);
+    dd.innerHTML = list.map(function (x) { return '<div onmousedown="prepTests.pickSel(\'' + E(x.id) + '\')">' + E(nm(x)) + '</div>'; }).join('') || '<div style="opacity:.6">לא נמצא תלמיד</div>';
+  }
+  function pickSel(id) {
+    var x = studs().filter(function (s) { return s.id === id; })[0]; if (!x) return;
+    SEL = { id: id, name: nm(x) };
+    var i = $('pt-q'); if (i) { i.value = SEL.name; i.style.borderColor = ''; i.blur(); }
+    var dd = $('pt-dd'); if (dd) dd.innerHTML = '';
+  }
+  function hub() {
+    V = 'hub'; show();
+    body().innerHTML = head('מבחנים') + (window.isAdmin ? picker() : '') + item('שוק ההון', 'prepTests.level()') + item('מכינה', 'prepTests.prep()') +
+      (window.isAdmin ? '<button class="pt-btn l" onclick="prepTests.admin()">תוצאות</button>' : '');
+  }
+  function prep() {
+    V = 'sub'; show();
+    body().innerHTML = head('מכינה') + (window.isAdmin ? picker() : '') + item('מבחן פתיחה', "prepTests.open('pre')") + item('מבחן סיום', "prepTests.open('post')");
   }
   function level() {
     if (needStu()) return;
@@ -253,8 +250,8 @@
   }
 
   function who() { return (S && S.sid) ? { id: S.sid, name: S.sname } : me(); }
-  function setStu(id) { var s2 = studs().filter(function (x) { return x.id === id; })[0]; S.sid = id || null; S.sname = s2 ? (s2.name || s2.email) : null; var b = $('pt-start'); if (b) b.disabled = !id; }
   function open(which) {
+    if (needStu()) return;
     var t = T[which]; if (!t) return; V = 'sub';
     S = { w: which, i: 0, ans: [], order: t.q.map(function (q) { return shuffle(q.a.map(function (_, k) { return k; })); }) };
     if (window.isAdmin && SEL) { S.sid = SEL.id; S.sname = SEL.name; }
@@ -265,13 +262,6 @@
     var ap = $('app-screen'); if (ap) ap.style.display = '';
     window.scrollTo(0, 0);
     try { window.showPage('extensions'); } catch (e) { }
-  }
-  function intro() {
-    var t = T[S.w], adm = !!window.isAdmin;
-    body().innerHTML = head(t.title) + '<div class="pt-card"><h1 class="pt-h1">' + E(t.name) + '</h1><p class="pt-p">' + E(t.intro) + '</p>' +
-      (adm ? '<p class="pt-p" style="margin-top:12px;font-weight:800">עבור איזה תלמיד המבחן?</p>' + stuSelect('prepTests.setStu(this.value)') : '') +
-      '<button class="pt-btn" id="pt-start"' + (adm ? ' disabled' : '') + ' onclick="prepTests.begin()">מתחילים</button><div class="pt-meta">30 שאלות · בערך 15 דקות · אפשר לחזור אחורה בין השאלות</div></div>' +
-      (adm ? '<button class="pt-btn l" onclick="prepTests.admin()">תוצאות התלמידים (מנהל)</button>' : '');
   }
   function begin() { S.i = 0; S.ans = []; question(); }
   function question() {
@@ -373,14 +363,8 @@
     if (window.LT && LT.history && LT.history.length && LT.history[LT.history.length - 1] !== 'home') return _ltBack();
     hub();
   };
-  var _ppBack = window.ppBackNav;
-  window.ppBackNav = function () {
-    var r = _ppBack.apply(this, arguments);
-    setTimeout(function () { var a = document.querySelector('#calc-leveltest.active'); if (a && !document.querySelector('#calc-prep.active')) hub(); }, 50);
-    return r;
-  };
   try { var ls = document.createElement('script'); ls.src = 'prep-course.js?t=' + Date.now(); document.body.appendChild(ls); } catch (e) { }
-  window.prepTests = { detail: detail, setStu: setStu, course: course, pickSel: pickSel, prep: prep, hub: hub, back: back, level: level, open: open, close: close, begin: begin, pick: pick, prev: prev, next: next, admin: admin, T: T };
+  window.prepTests = { detail: detail, find: find, pickSel: pickSel, prep: prep, hub: hub, back: back, level: level, open: open, close: close, begin: begin, pick: pick, prev: prev, next: next, admin: admin, T: T };
 
   /* כרטיסים בעמוד הכלים: משכפלים את כרטיס "מבחן רמה" בלי לגעת בו */
   function addCards() {
