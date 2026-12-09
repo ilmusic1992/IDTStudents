@@ -56,7 +56,7 @@
     '.h27.web{max-width:1180px;padding:0 56px 60px;background:radial-gradient(circle at 100% 0,#fff4d6 0,rgba(255,244,214,0) 40%),radial-gradient(circle at 0 100%,#e9f3e7 0,rgba(233,243,231,0) 40%),#faf6ef}',
     '.h27.web .h27-adm{padding:10px 0}',
     '.h27.web .h27-top{padding:22px 0 18px;position:relative}.h27.web .h27-logo b{font-size:44px}.h27.web .h27-logo b:before{height:36px}.h27.web .h27-av{width:52px;height:52px}',
-    '.h27.web .h27-nav{position:absolute;top:30px;left:50%;transform:translateX(-50%);margin:0;padding:6px;background:#fff;border:1px solid #e5e7eb;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.06);gap:4px;width:auto}',
+    '.h27.web .h27-nav{position:absolute;top:66px;bottom:auto;height:auto;left:50%;transform:translateX(-50%);margin:0;padding:6px;background:#fff;border:1px solid #e5e7eb;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.06);gap:4px;width:auto}',
     '.h27.web .h27-nav div{flex-direction:row;padding:10px 22px;gap:8px;font-size:16px}.h27.web .h27-nav svg{width:22px;height:22px}',
     '.h27.web h1{font-size:50px;margin:44px 0 6px}.h27.web .sub{font-size:24px;margin-bottom:34px}',
     '.h27.web .h27-g{grid-template-columns:1.7fr 1fr;grid-template-areas:"hero task" "hero rows" "tiles rows";gap:28px;align-items:start}',
