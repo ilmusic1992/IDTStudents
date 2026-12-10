@@ -256,6 +256,10 @@
     o.has = e != null && st != null && e !== st;
     o.plan = o.has && tg != null ? (tg - e) / (e - st) : null;
     o.R = o.has && ex != null ? (ex - e) / (e - st) : null;
+    var mt = num(t.maxT), ms = num(t.minStop);
+    o.maxR = o.has && mt != null ? Math.max(0, (mt - e) / (e - st)) : null;
+    o.util = o.maxR > 0.05 && o.R != null ? Math.max(0, Math.min(1, o.R / o.maxR)) : null;
+    o.unn = o.has && ms != null ? Math.max(0, Math.min(1, 1 - ((e - ms) / (e - st)))) : null;
     o.res = o.R == null ? '' : (Math.abs(o.R) < 0.1 ? 'BE' : o.R > 0 ? 'רווח' : 'הפסד');
     o.wb = t.bias === 'דשדוש' ? 'ללא ביאס' : ((t.dir === 'לונג' && t.bias === 'שורי') || (t.dir === 'שורט' && t.bias === 'דובי') ? 'עם' : 'נגד');
     var w = s.timeWindow || { start: '10:00', end: '11:00' };
@@ -290,6 +294,7 @@
     (s.checklist || []).forEach(function (x) { c.push({ c: x.id, t: 'sel', o: YN, h: x.name }); });
     c.push({ k: 'entry', t: 'num', h: 'כניסה' }, { k: 'stop', t: 'num', h: 'סטופ' }, { k: 'target', t: 'num', h: 'יעד' }, { k: 'exit', t: 'num', h: 'יציאה' },
       { a: 'plan', h: 'R מתוכנן' }, { a: 'R', h: 'תוצאה R' }, { a: 'res', h: 'תוצאה' },
+      { k: 'maxT', t: 'num', h: 'יעד מקס׳ (מחיר)' }, { a: 'maxR', h: 'יעד מקס׳ R' }, { k: 'minStop', t: 'num', h: 'סטופ מינימלי (מחיר)' }, { k: 'stype', t: 'text', h: 'סוג סטופ' }, { k: 'img', t: 'text', h: 'קישור לתמונה' },
       { k: 'ok', t: 'sel', o: YN, h: 'עמד בכללים' }, { k: 'err', t: 'sel', o: ERR, h: 'טעות/רגש' }, { k: 'note', t: 'text', h: 'הערה' });
     return c;
   }
@@ -307,7 +312,7 @@
   function paintAuto(i) {
     var s = curS(), t = TR[s.id][i], c = calc(s, t), g = function (k) { return document.getElementById('bt-a' + i + k); };
     if (!g('wb')) return;
-    g('wb').textContent = c.wb; g('win').textContent = c.win; g('plan').textContent = f2(c.plan);
+    g('wb').textContent = c.wb; g('win').textContent = c.win; g('plan').textContent = f2(c.plan); if (g('maxR')) g('maxR').textContent = f2(c.maxR);
     var R = g('R'); R.textContent = c.R == null ? '' : (c.R > 0 ? '+' : '') + f2(c.R); R.className = 'a ' + (c.R == null ? '' : c.R > 0 ? 'bt-pos' : c.R < 0 ? 'bt-neg' : ''); g('res').textContent = c.res;
     document.getElementById('bt-r' + i).className = c.has ? '' : 'ne';
   }
@@ -391,11 +396,34 @@
     return '<div class="bt-tw"><table class="bt-t"><thead><tr><th class="n"></th><th>אסטרטגיה</th><th>עסקאות</th><th>הצלחה</th><th>R ממוצע</th><th>סה"כ R</th><th>PF</th><th>ירידה</th><th>רצף הפסדים</th><th>עמידה בכללים</th></tr></thead><tbody>' +
       L.map(function (x, i) { var st = stats(TR[x.id], x); return '<tr><td class="n">' + (i + 1) + '</td><td class="a" style="background:#fff;text-align:start">' + esc(x.name) + '</td><td class="a" style="background:#fff">' + st.n + '</td><td class="a" style="background:#fff">' + Math.round(st.wr * 100) + '%</td><td class="a ' + (st.avg >= 0 ? 'bt-pos' : 'bt-neg') + '" style="background:#fff">' + st.avg.toFixed(2) + '</td><td class="a" style="background:#fff">' + st.sum.toFixed(1) + '</td><td class="a" style="background:#fff">' + (st.pf >= 99 ? '∞' : st.pf.toFixed(2)) + '</td><td class="a" style="background:#fff">' + st.dd.toFixed(1) + '</td><td class="a" style="background:#fff">' + st.ml + '</td><td class="a" style="background:#fff">' + Math.round(st.rules * 100) + '%</td></tr>'; }).join('') + '</tbody></table></div><div class="bt-hint">אותם מדדים לכל האסטרטגיות שלך, זה לצד זה.</div>';
   }
+  function vLearn(s) {
+    if (!need(s.id, 'tr')) return '<div class="bt-card">טוען...</div>';
+    var rows = TR[s.id], cs = rows.map(function (t) { return calc(s, t); }), W = 400, H = 130;
+    var avg = function (a) { a = a.filter(function (x) { return x != null; }); return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; };
+    var mets = [
+      ['ניצול היעד המקסימלי (%)', function (i) { return cs[i].util == null ? null : cs[i].util * 100; }, '#16a34a', 100],
+      ['סטופ מיותר (%)', function (i) { return cs[i].unn == null ? null : cs[i].unn * 100; }, '#dc2626', 100],
+      ['עמידה בכללים (%)', function (i) { return rows[i].ok === 'כן' ? 100 : 0; }, '#2563eb', 100],
+      ['יעד מקסימלי (R)', function (i) { return cs[i].maxR; }, '#a8873f', 0]
+    ];
+    var h = '<div class="bt-hint" style="margin-top:0">עקומות למידה: ממוצע נע של 5 עסקאות. הכיוון הרצוי: ניצול יעד ועמידה בכללים עולים, סטופ מיותר יורד.</div>';
+    mets.forEach(function (m) {
+      var raw = rows.map(function (_, i) { return m[1](i); }), pts = [];
+      for (var i = 0; i < raw.length; i++) { var v = avg(raw.slice(Math.max(0, i - 4), i + 1)); if (v != null) pts.push(v); }
+      var mx = m[3] || Math.max.apply(null, pts.concat([1])), X = function (i) { return 8 + i * (W - 16) / Math.max(1, pts.length - 1); }, Y = function (v) { return H - 10 - v / mx * (H - 20); };
+      var all = avg(raw);
+      h += '<div class="bt-card"><b>' + m[0] + '</b> <small style="color:#6b7280">ממוצע כללי: ' + (all == null ? '-' : all.toFixed(m[3] ? 0 : 2)) + '</small><svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%">' + (pts.length > 1 ? '<polyline fill="none" stroke="' + m[2] + '" stroke-width="2.5" points="' + pts.map(function (v, i) { return X(i) + ',' + Y(v); }).join(' ') + '"/>' : '<text x="200" y="65" text-anchor="middle" font-size="12" fill="#9ca3af">צריך לפחות 2 עסקאות עם הנתון</text>') + '</svg></div>';
+    });
+    var ty = {}; rows.forEach(function (t, i) { var k = (t.stype || '').trim(); if (!k || cs[i].R == null) return; (ty[k] = ty[k] || []).push(i); });
+    h += '<div class="bt-card"><b>לפי סוג סטופ</b><table class="bt-seg"><tr><th></th><th>עסקאות</th><th>הצלחה</th><th>R ממוצע</th><th>סטופ מיותר</th></tr>' +
+      (Object.keys(ty).length ? Object.keys(ty).map(function (k) { var ix = ty[k], R = ix.map(function (i) { return cs[i].R; }), w = R.filter(function (r) { return r >= 0.1; }).length, u = avg(ix.map(function (i) { return cs[i].unn; })); return '<tr><td>' + esc(k) + '</td><td>' + ix.length + '</td><td>' + Math.round(w / ix.length * 100) + '%</td><td>' + avg(R).toFixed(2) + '</td><td>' + (u == null ? '-' : Math.round(u * 100) + '%') + '</td></tr>'; }).join('') : '<tr><td colspan="5" style="color:#9ca3af">אין עדיין נתונים</td></tr>') + '</table></div>';
+    return h;
+  }
   function vData() {
     var s = curS(); if (!s) return noStrat();
-    var t = BT.dtab || 'dash', tabs = [['dash', 'דשבורד'], ['st1', 'שלב 1'], ['cmp', 'השוואה']];
+    var t = BT.dtab || 'dash', tabs = [['dash', 'דשבורד'], ['learn', 'עקומת למידה'], ['st1', 'שלב 1'], ['cmp', 'השוואה']];
     return '<div style="margin-top:10px"></div>' + roBar() + picker(s) + '<div class="bt-tabs">' + tabs.map(function (x) { return '<div class="' + (t === x[0] ? 'on' : '') + '" onclick="btx.dtab(\'' + x[0] + '\')">' + x[1] + '</div>'; }).join('') + '</div>' +
-      (t === 'dash' ? vDash(s) : t === 'st1' ? vStage1Body(s) : vCompare());
+      (t === 'dash' ? vDash(s) : t === 'learn' ? vLearn(s) : t === 'st1' ? vStage1Body(s) : vCompare());
   }
 
   /* ---------- אזור מנטור ---------- */
@@ -445,6 +473,63 @@
     chain.then(function () { syncCount(s); render(); toast(); }).catch(function (er) { alert('ההדבקה נכשלה: ' + er.message); render(); });
   }
 
+  /* ---------- קריאת צילום TradingView (חינם, בדפדפן) ---------- */
+  function loadTess() {
+    if (window.Tesseract) return Promise.resolve();
+    return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; sc.onload = ok; sc.onerror = function () { no(new Error('טעינת מנוע הקריאה נכשלה')); }; document.head.appendChild(sc); });
+  }
+  async function readSnap(link) {
+    var m = String(link).match(/tradingview\.com\/x\/([A-Za-z0-9]+)/); if (!m) throw new Error('הלינק צריך להיות מהצורה tradingview.com/x/XXXX');
+    var id = m[1], urls = ['https://s3.tradingview.com/snapshots/' + id[0].toLowerCase() + '/' + id + '.png', 'https://s3.tradingview.com/' + id[0].toLowerCase() + '/' + id + '.png'], b = null;
+    for (var ui = 0; ui < urls.length && !b; ui++) { try { var rs = await fetch(urls[ui]); if (rs.ok) { var bb = await rs.blob(); if (/image/.test(bb.type)) b = bb; } } catch (e) { } }
+    if (!b) throw new Error('לא נמצא צילום בלינק הזה');
+    await loadTess();
+    var bm = await createImageBitmap(b), W = bm.width, H = bm.height;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bm, 0, 0);
+    var w = window.__tw || (window.__tw = await Tesseract.createWorker('eng'));
+    async function ocr(sx, sy, sw, sh, k, psm, wl) { var c = document.createElement('canvas'); c.width = sw * k; c.height = sh * k; var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bm, sx, sy, sw, sh, 0, 0, c.width, c.height); var dd = x.getImageData(0, 0, c.width, c.height), p = dd.data; for (var i = 0; i < p.length; i += 4) { var g = 0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]; var v = g > 140 ? 0 : 255; p[i] = p[i + 1] = p[i + 2] = v; } x.putImageData(dd, 0, 0); await w.setParameters({ tessedit_pageseg_mode: psm, tessedit_char_whitelist: wl || '' }); return (await w.recognize(c)).data; }
+    var ax = Math.round(W * 0.95), ah = Math.round(H * 0.94);
+    var d1 = await ocr(ax, 0, W - ax, ah, 4, '11', '0123456789.,');
+    var d = cx.getImageData(0, 0, W, H).data;
+    function near(q, r, g, b2, t) { return Math.abs(d[q] - r) < t && Math.abs(d[q + 1] - g) < t && Math.abs(d[q + 2] - b2) < t; }
+    var pts = [], lab = { g: null, r: null, y: null };
+    d1.words.forEach(function (z) {
+      var t = z.text.replace(/,/g, ''), mm = t.match(/^(\d{4,6})\.(\d{2})$/); if (!mm || z.confidence < 80) return;
+      var yy = Math.round((z.bbox.y0 + z.bbox.y1) / 2 / 4); pts.push({ y: (z.bbox.y0 + z.bbox.y1) / 2 / 4, p: parseFloat(t) });
+      var xx = ax + Math.max(1, Math.floor(z.bbox.x0 / 4) - 3), q = (yy * W + xx) * 4;
+      if (near(q, 8, 153, 129, 25)) lab.g = parseFloat(t); else if (near(q, 242, 54, 69, 25)) lab.r = parseFloat(t); else if (near(q, 128, 128, 128, 6)) lab.y = parseFloat(t);
+    });
+    if (pts.length < 4) throw new Error('לא הצלחתי לקרוא את ציר המחירים. נסה צילום שבו הציר גלוי');
+    var n = pts.length, sy = 0, sp = 0, syy = 0, syp = 0; pts.forEach(function (q) { sy += q.y; sp += q.p; syy += q.y * q.y; syp += q.y * q.p; });
+    var a = (n * syp - sy * sp) / (n * syy - sy * sy), b0 = (sp - a * sy) / n, P = function (y) { return a * y + b0; };
+    var X0 = 1e9, X1 = -1, gy0 = 1e9, gy1 = -1, ry0 = 1e9, ry1 = -1;
+    for (var X = Math.round(W * 0.2); X < ax - 5; X++) {
+      var gc = 0, rc = 0, a0 = 1e9, a1 = -1, b2 = 1e9, b3 = -1;
+      for (var Y = 40; Y < ah; Y += 2) { var i = (Y * W + X) * 4, R = d[i], G = d[i + 1], B = d[i + 2]; if (G - R > 25 && Math.abs(G - B) < 20 && G > 80) { gc++; if (Y < a0) a0 = Y; a1 = Y; } if (R - G > 25 && R > 85 && Math.abs(G - B) < 30) { rc++; if (Y < b2) b2 = Y; b3 = Y; } }
+      if (gc > 40 && rc > 20) { if (X < X0) X0 = X; X1 = X; gy0 = Math.min(gy0, a0); gy1 = Math.max(gy1, a1); ry0 = Math.min(ry0, b2); ry1 = Math.max(ry1, b3); }
+    }
+    if (X1 < 0) throw new Error('לא זיהיתי תיבת עסקה (ירוק/אדום) בצילום');
+    var long = gy1 <= ry0 + 6, rt = function (v) { return Math.round(v / 0.25) * 0.25; };
+    var gT = long ? P(gy0) : P(gy1), gS = long ? P(ry1) : P(ry0), gE = P((gy1 + ry0) / 2);
+    function snap(v, l) { return (l != null && Math.abs(l - v) < 2) ? l : rt(v); }
+    var tp = snap(gT, lab.g), sl = snap(gS, lab.r), ent = snap(gE, lab.y);
+    var cl = [], cap = X1 + 45, ylo = Math.max(50, Math.min(gy0, ry0) - 40), yhi = Math.max(gy1, ry1) + 25;
+    for (var X2 = X0; X2 <= cap; X2++) { var t = -1, bt = -1, run = 0; for (var Y2 = ylo; Y2 < yhi; Y2++) { var i2 = (Y2 * W + X2) * 4; if (d[i2] > 200 && d[i2 + 1] > 200 && d[i2 + 2] > 200) { run++; if (run >= 4) { if (t < 0) t = Y2 - 3; bt = Y2; } } else run = 0; } if (t > 0) cl.push({ hi: P(t), lo: P(bt) }); }
+    var tol = 1, hit = null;
+    for (var k = 0; k < cl.length; k++) { var c = cl[k]; if (long ? c.hi >= tp - tol : c.lo <= tp + tol) { hit = 'w'; break; } if (long ? c.lo <= sl + tol : c.hi >= sl - tol) { hit = 'l'; break; } }
+    var mxv = null, mnv = null;
+    if (cl.length) {
+      mxv = long ? Math.max.apply(null, cl.map(function (c) { return c.hi; })) : Math.min.apply(null, cl.map(function (c) { return c.lo; }));
+      var iM = 0; cl.forEach(function (c, i) { if (long ? c.hi >= mxv - 0.01 : c.lo <= mxv + 0.01) iM = i; });
+      var adv = cl.slice(0, iM + 1).map(function (c) { return long ? c.lo : c.hi; }); mnv = long ? Math.min.apply(null, adv) : Math.max.apply(null, adv);
+    }
+    var d2 = await ocr(0, 0, W, Math.round(H * 0.06), 3, '6', ''), tx = d2.text;
+    var dm = tx.match(/([A-Z][a-z]{2}) (\d{1,2}), (\d{4}) (\d{2}):(\d{2})/), date = null, time = null;
+    if (dm) { var mo = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 }[dm[1]]; if (mo) { date = dm[3] + '-' + ('0' + mo).slice(-2) + '-' + ('0' + dm[2]).slice(-2); time = dm[4] + ':' + dm[5]; } }
+    return { dir: long ? 'לונג' : 'שורט', entry: ent, stop: sl, target: tp, exit: hit === 'w' ? tp : hit === 'l' ? sl : null, maxT: mxv != null ? rt(mxv) : null, minStop: mnv != null ? rt(mnv) : null, date: date, time: time, img: link };
+  }
+  var STYPES = ['סוף נר', 'סוף תנועה', 'מתחת ל-OB', 'בגוף הנר'];
+
   Object.assign(window.btx, {
     pick: function (id) { BT.sid = id; render(); },
     stage: function (v) { BT.stage = v; render(); },
@@ -461,18 +546,35 @@
     quick: function () {
       var q = document.getElementById('bt-q'); if (q.innerHTML) { q.innerHTML = ''; return; }
       var inp = function (id, l) { return '<div><label class="bt-lbl" style="margin-top:0">' + l + '</label><input class="bt-in" id="bt-q-' + id + '" type="number" step="any" inputmode="decimal"></div>'; };
-      q.innerHTML = '<div class="bt-card"><b>עסקה מהירה</b><div class="bt-row"><div><label class="bt-lbl">כיוון</label><select class="bt-in" id="bt-q-dir"><option>לונג</option><option>שורט</option></select></div><div><label class="bt-lbl">ביאס</label><select class="bt-in" id="bt-q-bias">' + BIAS.map(function (b) { return '<option>' + b + '</option>'; }).join('') + '</select></div></div><div class="bt-row" style="margin-top:6px">' + inp('entry', 'כניסה') + inp('stop', 'סטופ') + '</div><div class="bt-row" style="margin-top:6px">' + inp('target', 'יעד') + inp('exit', 'יציאה') + '</div><button class="bt-btn" onclick="btx.quickAdd()">הוסף עסקה</button></div>';
+      q.innerHTML = '<div class="bt-card"><b>עסקה מהירה</b>' +
+        '<label class="bt-lbl">לינק צילום מ-TradingView (אופציונלי, ממלא לבד)</label><div class="bt-row"><input class="bt-in" id="bt-q-link" placeholder="https://www.tradingview.com/x/..." style="direction:ltr"><button class="bt-btn l" style="margin:0;flex:none" onclick="btx.readLink()">קרא צילום</button></div><div id="bt-q-msg" class="bt-hint"></div>' +
+        '<div class="bt-row"><div><label class="bt-lbl">כיוון</label><select class="bt-in" id="bt-q-dir"><option>לונג</option><option>שורט</option></select></div><div><label class="bt-lbl">ביאס</label><select class="bt-in" id="bt-q-bias">' + BIAS.map(function (b) { return '<option>' + b + '</option>'; }).join('') + '</select></div></div>' +
+        '<div class="bt-row" style="margin-top:6px">' + inp('entry', 'כניסה') + inp('stop', 'סטופ') + '</div><div class="bt-row" style="margin-top:6px">' + inp('target', 'יעד') + inp('exit', 'יציאה') + '</div>' +
+        '<div class="bt-row" style="margin-top:6px">' + inp('maxT', 'יעד מקסימלי (מחיר)') + inp('minStop', 'סטופ מינימלי (מחיר)') + '</div>' +
+        '<div class="bt-row" style="margin-top:6px"><div><label class="bt-lbl" style="margin-top:0">סוג סטופ</label><input class="bt-in" id="bt-q-stype" list="bt-q-sl" placeholder="בחר או כתוב"><datalist id="bt-q-sl">' + STYPES.map(function (x) { return '<option value="' + x + '">'; }).join('') + '</datalist></div><div><label class="bt-lbl" style="margin-top:0">עמד בכל הכללים?</label><select class="bt-in" id="bt-q-ok"><option>כן</option><option>לא</option></select></div></div>' +
+        '<input type="hidden" id="bt-q-date"><input type="hidden" id="bt-q-time"><button class="bt-btn" onclick="btx.quickAdd()">הוסף עסקה</button></div>';
+    },
+    readLink: function () {
+      var l = document.getElementById('bt-q-link').value.trim(), m = document.getElementById('bt-q-msg'); if (!l) return;
+      m.textContent = 'קורא את הצילום... (בפעם הראשונה כמה שניות)';
+      readSnap(l).then(function (r) {
+        var set = function (k, v) { var e = document.getElementById('bt-q-' + k); if (e && v != null) e.value = v; };
+        ['dir', 'entry', 'stop', 'target', 'exit', 'maxT', 'minStop', 'date', 'time'].forEach(function (k) { set(k, r[k]); });
+        m.textContent = 'נקרא. בדוק את המספרים, תקן אם צריך, ובחר סוג סטופ.' + (r.exit == null ? ' (לא זוהתה יציאה, מלא ידנית)' : '');
+      }).catch(function (e) { m.textContent = 'לא הצלחתי לקרוא: ' + e.message; });
     },
     quickAdd: function () {
-      var s = curS(), g = function (k) { return document.getElementById('bt-q-' + k).value; };
-      addTrade(s, { dir: g('dir'), bias: g('bias'), entry: g('entry') === '' ? '' : +g('entry'), stop: g('stop') === '' ? '' : +g('stop'), target: g('target') === '' ? '' : +g('target'), exit: g('exit') === '' ? '' : +g('exit') }).then(function () { syncCount(s); render(); toast(); });
+      var s = curS(), g = function (k) { return document.getElementById('bt-q-' + k).value; }, nv = function (k) { return g(k) === '' ? '' : +g(k); };
+      var o = { dir: g('dir'), bias: g('bias'), entry: nv('entry'), stop: nv('stop'), target: nv('target'), exit: nv('exit'), maxT: nv('maxT'), minStop: nv('minStop'), stype: g('stype'), ok: g('ok'), img: g('link') };
+      if (g('date')) o.date = g('date'); if (g('time')) o.time = g('time');
+      addTrade(s, o).then(function () { syncCount(s); render(); toast(); });
     },
     csv: function () {
       var s = curS(), cs = cols(s), rows = TR[s.id] || [];
       var head = ['#'].concat(cs.map(function (c) { return c.h; }));
       var lines = [head.map(csvCell).join(',')].concat(rows.map(function (t, i) {
         var c = calc(s, t);
-        return [i + 1].concat(cs.map(function (col) { if (col.a) return col.a === 'plan' ? f2(c.plan) : col.a === 'R' ? f2(c.R) : c[col.a]; if (col.c) return t.chk && t.chk[col.c] === true ? 'כן' : 'לא'; return t[col.k]; })).map(csvCell).join(',');
+        return [i + 1].concat(cs.map(function (col) { if (col.a) return col.a === 'plan' ? f2(c.plan) : col.a === 'R' ? f2(c.R) : col.a === 'maxR' ? f2(c.maxR) : c[col.a]; if (col.c) return t.chk && t.chk[col.c] === true ? 'כן' : 'לא'; return t[col.k]; })).map(csvCell).join(',');
       }));
       var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = (s.name || 'backtest') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
