@@ -215,6 +215,7 @@
     '.bt-pos{color:#16a34a;font-weight:800}.bt-neg{color:#dc2626;font-weight:800}',
     '.bt-t tr.ne td{opacity:.7}',
     '.bt-kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.bt-k{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;box-shadow:var(--shadow)}.bt-k small{color:#6b7280;display:block;font-size:12px}.bt-k b{font-size:24px;font-weight:800}',
+    '@media(min-width:760px){.bt-kp{grid-template-columns:repeat(4,1fr)}}',
     '.bt-seg{width:100%;border-collapse:collapse}.bt-seg td,.bt-seg th{padding:7px 6px;text-align:center;font-size:13px;border-top:1px solid #f3f4f6}.bt-seg td:first-child{text-align:start}.bt-seg th{font-size:11px;color:#6b7280}',
     '.bt-tabs{display:flex;gap:4px;margin-bottom:12px;overflow-x:auto}.bt-tabs div{padding:9px 14px;border-radius:99px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;background:#f3f4f6;color:#374151}.bt-tabs div.on{background:var(--green);color:#fff}',
     '.bt-ov{position:fixed;inset:0;background:#0007;z-index:400;display:flex;align-items:flex-end;justify-content:center}.bt-sheet{background:#fff;width:100%;max-width:430px;border-radius:18px 18px 0 0;padding:18px;max-height:80vh;overflow:auto}',
@@ -584,12 +585,21 @@
       var q = document.getElementById('bt-q'); if (q.innerHTML) { q.innerHTML = ''; return; }
       var inp = function (id, l) { return '<div><label class="bt-lbl" style="margin-top:0">' + l + '</label><input class="bt-in" id="bt-q-' + id + '" type="number" step="any" inputmode="decimal"></div>'; };
       q.innerHTML = '<div class="bt-card"><b>עסקה מהירה</b>' +
-        '<label class="bt-lbl">לינק צילום מ-TradingView (אופציונלי, ממלא לבד)</label><div class="bt-row"><input class="bt-in" id="bt-q-link" placeholder="https://www.tradingview.com/x/..." style="direction:ltr"><button class="bt-btn l" style="margin:0;flex:none" onclick="btx.readLink()">קרא צילום</button></div><div id="bt-q-msg" class="bt-hint"></div>' +
+        '<label class="bt-lbl">לינק צילום מ-TradingView (אופציונלי, ממלא לבד)</label><input class="bt-in" id="bt-q-link" placeholder="הדבק כאן לינק: tradingview.com/x/..." style="direction:ltr;width:100%;box-sizing:border-box" onpaste="setTimeout(btx.readLink,50)" onchange="btx.readLink()"><div id="bt-q-msg" class="bt-hint">ההדבקה קוראת את הצילום אוטומטית</div>' +
         '<div class="bt-row"><div><label class="bt-lbl">כיוון</label><select class="bt-in" id="bt-q-dir"><option>לונג</option><option>שורט</option></select></div><div><label class="bt-lbl">ביאס</label><select class="bt-in" id="bt-q-bias">' + BIAS.map(function (b) { return '<option>' + b + '</option>'; }).join('') + '</select></div></div>' +
         '<div class="bt-row" style="margin-top:6px">' + inp('entry', 'כניסה') + inp('stop', 'סטופ') + '</div><div class="bt-row" style="margin-top:6px">' + inp('target', 'יעד') + inp('exit', 'יציאה') + '</div>' +
         '<div class="bt-row" style="margin-top:6px">' + inp('maxT', 'יעד מקסימלי (מחיר)') + inp('minStop', 'סטופ מינימלי (מחיר)') + '</div>' +
-        '<div class="bt-row" style="margin-top:6px"><div><label class="bt-lbl" style="margin-top:0">סוג סטופ</label><input class="bt-in" id="bt-q-stype" list="bt-q-sl" placeholder="בחר או כתוב"><datalist id="bt-q-sl">' + STYPES.map(function (x) { return '<option value="' + x + '">'; }).join('') + '</datalist></div><div><label class="bt-lbl" style="margin-top:0">עמד בכל הכללים?</label><select class="bt-in" id="bt-q-ok"><option>כן</option><option>לא</option></select></div></div>' +
-        '<input type="hidden" id="bt-q-date"><input type="hidden" id="bt-q-time"><button class="bt-btn" onclick="btx.quickAdd()">הוסף עסקה</button></div>';
+        '<label class="bt-lbl">סוג סטופ</label><input class="bt-in" id="bt-q-stype" placeholder="בחר למטה או כתוב סוג חדש" style="width:100%;box-sizing:border-box"><div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">' + STYPES.map(function (x) { return '<span class="bt-chip" style="cursor:pointer" onclick="document.getElementById(\'bt-q-stype\').value=\'' + x + '\'">' + x + '</span>'; }).join('') + '</div>' +
+        '<div class="bt-row" style="margin-top:6px"><div><label class="bt-lbl" style="margin-top:0">תאריך</label><input class="bt-in" id="bt-q-date" type="date"></div><div><label class="bt-lbl" style="margin-top:0">שעה</label><input class="bt-in" id="bt-q-time" type="time"></div></div>' +
+        '<label class="bt-lbl">עמד בכל הכללים?</label><select class="bt-in" id="bt-q-ok"><option>כן</option><option>לא</option></select>' +
+        '<div id="bt-q-sum" class="bt-card" style="margin:10px 0 0;font-size:13px;line-height:1.7"></div><button class="bt-btn" onclick="btx.quickAdd()">הוסף עסקה</button></div>';
+      q.oninput = q.onchange = btx.qcalc; btx.qcalc();
+    },
+    qcalc: function () {
+      var s = curS(), el = document.getElementById('bt-q-sum'); if (!s || !el) return;
+      var g = function (k) { return document.getElementById('bt-q-' + k).value; }, nv = function (k) { return g(k) === '' ? '' : +g(k); };
+      var t = { dir: g('dir'), bias: g('bias'), entry: nv('entry'), stop: nv('stop'), target: nv('target'), exit: nv('exit'), maxT: nv('maxT'), minStop: nv('minStop') }, c = calc(s, t), p = pnlOf(s, t);
+      el.innerHTML = c.has ? ('R מתוכנן: <b>' + (c.plan == null ? '-' : f2(c.plan)) + '</b> · תוצאה: <b class="' + (c.R > 0 ? 'bt-pos' : c.R < 0 ? 'bt-neg' : '') + '">' + (c.R == null ? '-' : f2(c.R) + 'R') + '</b>' + (p == null ? '' : ' (' + usd(p) + ')') + '<br>יעד מקסימלי: <b>' + (c.maxR == null ? '-' : f2(c.maxR) + 'R') + '</b> · ניצול היעד: <b>' + (c.util == null ? '-' : Math.round(c.util * 100) + '%') + '</b> · סטופ מיותר: <b>' + (c.unn == null ? '-' : Math.round(c.unn * 100) + '%') + '</b>') : 'מלא כניסה וסטופ כדי לראות חישוב חי';
     },
     readLink: function () {
       var l = document.getElementById('bt-q-link').value.trim(), m = document.getElementById('bt-q-msg'); if (!l) return;
@@ -597,6 +607,7 @@
       readSnap(l).then(function (r) {
         var set = function (k, v) { var e = document.getElementById('bt-q-' + k); if (e && v != null) e.value = v; };
         ['dir', 'entry', 'stop', 'target', 'exit', 'maxT', 'minStop', 'date', 'time'].forEach(function (k) { set(k, r[k]); });
+        btx.qcalc();
         m.textContent = 'נקרא. בדוק את המספרים, תקן אם צריך, ובחר סוג סטופ.' + (r.exit == null ? ' (לא זוהתה יציאה, מלא ידנית)' : '');
       }).catch(function (e) { m.textContent = 'לא הצלחתי לקרוא: ' + e.message; });
     },
