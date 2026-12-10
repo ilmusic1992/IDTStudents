@@ -419,11 +419,46 @@
       (Object.keys(ty).length ? Object.keys(ty).map(function (k) { var ix = ty[k], R = ix.map(function (i) { return cs[i].R; }), w = R.filter(function (r) { return r >= 0.1; }).length, u = avg(ix.map(function (i) { return cs[i].unn; })); return '<tr><td>' + esc(k) + '</td><td>' + ix.length + '</td><td>' + Math.round(w / ix.length * 100) + '%</td><td>' + avg(R).toFixed(2) + '</td><td>' + (u == null ? '-' : Math.round(u * 100) + '%') + '</td></tr>'; }).join('') : '<tr><td colspan="5" style="color:#9ca3af">אין עדיין נתונים</td></tr>') + '</table></div>';
     return h;
   }
+  var PV = { MNQ: 2, NQ: 20, MES: 5, ES: 50 };
+  function pnlOf(s, t) {
+    var e = num(t.entry), ex = num(t.exit); if (e == null || ex == null) return null;
+    var pts = t.dir === 'לונג' ? ex - e : e - ex, n = s.pvN != null ? +s.pvN : 1, fee = s.pvFee != null ? +s.pvFee : 0;
+    return pts * (PV[s.pvSym || 'MNQ'] || 2) * n - fee * n;
+  }
+  function usd(v) { return (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
+  function vPro(s) {
+    if (!need(s.id, 'tr')) return '<div class="bt-card">טוען...</div>';
+    var rows = TR[s.id].filter(function (t) { return pnlOf(s, t) != null; });
+    var sym = s.pvSym || 'MNQ';
+    var h = '<div class="bt-card"><b>הגדרות חישוב בדולרים</b><div class="bt-row" style="margin-top:6px"><div><label class="bt-lbl" style="margin-top:0">חוזה</label><select class="bt-in" onchange="btx.pv(\'pvSym\',this.value)">' + Object.keys(PV).map(function (k) { return '<option' + (k === sym ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div><div><label class="bt-lbl" style="margin-top:0">כמות חוזים</label><input class="bt-in" type="number" min="1" value="' + (s.pvN != null ? s.pvN : 1) + '" onchange="btx.pv(\'pvN\',this.value)"></div><div><label class="bt-lbl" style="margin-top:0">עמלה לחוזה ($)</label><input class="bt-in" type="number" step="any" value="' + (s.pvFee != null ? s.pvFee : 0) + '" onchange="btx.pv(\'pvFee\',this.value)"></div></div></div>';
+    if (!rows.length) return h + '<div class="bt-card" style="color:#6b7280">אין עדיין עסקאות עם כניסה ויציאה.</div>';
+    var P = rows.map(function (t) { return pnlOf(s, t); }), net = P.reduce(function (a, b) { return a + b; }, 0);
+    var W = P.filter(function (p) { return p > 0; }), L = P.filter(function (p) { return p < 0; });
+    var gw = W.reduce(function (a, b) { return a + b; }, 0), gl = Math.abs(L.reduce(function (a, b) { return a + b; }, 0));
+    var avgW = W.length ? gw / W.length : 0, avgL = L.length ? gl / L.length : 0;
+    var days = {}; rows.forEach(function (t, i) { var d = t.date || '?'; days[d] = (days[d] || 0) + P[i]; });
+    var dk = Object.keys(days).sort(), dw = dk.filter(function (k) { return days[k] > 0; }).length;
+    var mw = 0, ml = 0, cw = 0, cl = 0; P.forEach(function (p) { if (p > 0) { cw++; cl = 0; } else if (p < 0) { cl++; cw = 0; } else { cw = 0; cl = 0; } mw = Math.max(mw, cw); ml = Math.max(ml, cl); });
+    var cum = 0, pk = 0, dd = 0, eq = [0], ddl = []; P.forEach(function (p) { cum += p; eq.push(cum); pk = Math.max(pk, cum); dd = Math.max(dd, pk - cum); ddl.push(pk - cum); });
+    var avgdd = ddl.length ? ddl.reduce(function (a, b) { return a + b; }, 0) / ddl.length : 0;
+    var exp = net / P.length, wr = W.length / P.length;
+    h += '<div class="bt-kp">' + [['רווח נקי', '<span class="' + (net >= 0 ? 'bt-pos' : 'bt-neg') + '">' + usd(net) + '</span>'], ['אחוז הצלחה', Math.round(wr * 100) + '%'], ['ימי רווח', dk.length ? Math.round(dw / dk.length * 100) + '% (' + dw + '/' + dk.length + ')' : '-'], ['Profit Factor', gl ? (gw / gl).toFixed(2) : (gw ? '∞' : '0')], ['ממוצע רווח', usd(avgW)], ['ממוצע הפסד', usd(-avgL)], ['יחס רווח/הפסד', avgL ? (avgW / avgL).toFixed(2) : '-'], ['תוחלת לעסקה', usd(exp)], ['רצף רווחים', mw], ['רצף הפסדים', ml], ['ירידה מקסימלית', usd(-dd)], ['ירידה ממוצעת', usd(-avgdd)]].map(function (k) { return '<div class="bt-k"><small>' + k[0] + '</small><b>' + k[1] + '</b></div>'; }).join('') + '</div>';
+    var Wd = 400, H = 150, mx = Math.max.apply(null, eq), mn = Math.min.apply(null, eq), X = function (i) { return 8 + i * (Wd - 16) / Math.max(1, eq.length - 1); }, Y = function (v) { return H - 10 - (v - mn) / (mx - mn || 1) * (H - 20); };
+    h += '<div class="bt-card"><b>עקומת ביצועים ($)</b><svg viewBox="0 0 ' + Wd + ' ' + H + '" style="width:100%"><line x1="8" x2="' + (Wd - 8) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#d1d5db" stroke-dasharray="4"/><polyline fill="none" stroke="' + (net >= 0 ? '#16a34a' : '#dc2626') + '" stroke-width="2.5" points="' + eq.map(function (v, i) { return X(i) + ',' + Y(v); }).join(' ') + '"/></svg></div>';
+    var last = dk.filter(function (k) { return k !== '?'; }).pop() || today(), cm = BT.cal || last.slice(0, 7), y = +cm.slice(0, 4), mo = +cm.slice(5, 7);
+    var first = new Date(y, mo - 1, 1).getDay(), dim = new Date(y, mo, 0).getDate(), mt = 0, cells = '';
+    ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'].forEach(function (d) { cells += '<div style="text-align:center;font-size:11px;color:#6b7280">' + d + '</div>'; });
+    for (var i = 0; i < first; i++) cells += '<div></div>';
+    for (var d = 1; d <= dim; d++) { var key = cm + '-' + ('0' + d).slice(-2), v = days[key]; if (v != null) mt += v; cells += '<div style="border-radius:8px;padding:4px 2px;text-align:center;font-size:11px;min-height:44px;background:' + (v == null ? '#f9fafb' : v > 0 ? '#dcfce7' : v < 0 ? '#fee2e2' : '#f3f4f6') + '"><div style="color:#9ca3af">' + d + '</div>' + (v == null ? '' : '<b class="' + (v >= 0 ? 'bt-pos' : 'bt-neg') + '">' + usd(v) + '</b>') + '</div>'; }
+    var pm = new Date(y, mo - 2, 1), nm = new Date(y, mo, 1), fm = function (x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2); };
+    h += '<div class="bt-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button class="bt-btn l" style="margin:0;width:auto;padding:6px 12px" onclick="btx.cal(\'' + fm(pm) + '\')">›</button><b>' + cm + ' · ' + usd(mt) + '</b><button class="bt-btn l" style="margin:0;width:auto;padding:6px 12px" onclick="btx.cal(\'' + fm(nm) + '\')">‹</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:rtl">' + cells + '</div></div>';
+    return h;
+  }
   function vData() {
     var s = curS(); if (!s) return noStrat();
-    var t = BT.dtab || 'dash', tabs = [['dash', 'דשבורד'], ['learn', 'עקומת למידה'], ['st1', 'שלב 1'], ['cmp', 'השוואה']];
+    var t = BT.dtab || 'dash', tabs = [['dash', 'דשבורד R'], ['pro', 'דשבורד $'], ['learn', 'עקומת למידה'], ['st1', 'שלב 1'], ['cmp', 'השוואה']];
     return '<div style="margin-top:10px"></div>' + roBar() + picker(s) + '<div class="bt-tabs">' + tabs.map(function (x) { return '<div class="' + (t === x[0] ? 'on' : '') + '" onclick="btx.dtab(\'' + x[0] + '\')">' + x[1] + '</div>'; }).join('') + '</div>' +
-      (t === 'dash' ? vDash(s) : t === 'learn' ? vLearn(s) : t === 'st1' ? vStage1Body(s) : vCompare());
+      (t === 'dash' ? vDash(s) : t === 'pro' ? vPro(s) : t === 'learn' ? vLearn(s) : t === 'st1' ? vStage1Body(s) : vCompare());
   }
 
   /* ---------- אזור מנטור ---------- */
@@ -533,6 +568,8 @@
   Object.assign(window.btx, {
     pick: function (id) { BT.sid = id; render(); },
     stage: function (v) { BT.stage = v; render(); },
+    cal: function (m) { BT.cal = m; render(); },
+    pv: function (k, v) { var p = {}; p[k] = k === 'pvSym' ? v : +v; persist(curS(), p).then(render); },
     dtab: function (t) { BT.dtab = t; render(); },
     addRow: function () { var s = curS(); addTrade(s).then(function () { syncCount(s); render(); var tw = document.getElementById('bt-tw'); if (tw) { tw.scrollTop = tw.scrollHeight; var r = document.querySelectorAll('#bt-tb tbody tr'); var f = r[r.length - 1].querySelector('input'); if (f) f.focus(); } toast(); }).catch(function (e) { alert('הוספה נכשלה: ' + e.message); }); },
     ed: function (el) {
