@@ -146,6 +146,7 @@
     h += sec(4, 'רכיבי הסטאפ (צ\'קליסט העסקה)') + '<div class="bt-card"><div class="bt-hint" style="margin:0 0 6px">כל רכיב יהפוך לעמודת כן/לא ביומן ולפילוח בדשבורד.</div>' +
       (s.checklist || []).map(function (c, i) { return '<div class="bt-row" style="align-items:center"><input class="bt-in" value="' + esc(c.name) + '" onchange="btx.comp(' + i + ',this.value)"><button class="bt-back" style="flex:none;width:36px;font-size:20px" onclick="btx.delComp(' + i + ')">✕</button></div>'; }).join('') +
       '<button class="bt-btn l" onclick="btx.addComp()">+ רכיב</button></div>';
+    h += '<button class="bt-btn" style="margin-bottom:90px" onclick="btx.open(\'' + s.id + '\',\'journal\')">▶ התחל בקטסט</button>';
     return h;
   }
 
