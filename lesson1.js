@@ -88,7 +88,7 @@
   ].join('');
   document.head.appendChild(css);
 
-  var open = { what: true }, cur = 'details', tourI = 0, FIL = { reset: 0, task: 0, quota: 0, stage: '' };
+  var open = { what: true }, cur = 'details', tourI = 0, FIL = { reset: 0, task: 0, quota: 0, stage: '', y26: 0 };
 
   /* ───────── נתוני שיעורים (לוח מנטור) ───────── */
   var LS = {};
@@ -356,7 +356,7 @@
   /* ───────── לוח מנטור ───────── */
   function board() {
     var host = document.getElementById('l1-board'); if (!host || !window.isAdmin) return;
-    var list = (window.allStudents || []).filter(function (s) { return !s.archived; });
+    var list = (window.allStudents || []).filter(function (s) { return !s.archived && (FIL.y26 ? !!s.legacy2026 : !s.legacy2026); });
     var rows = list.map(function (s) {
       var ts = taskStats(s.id), st = (window.lessonStats || {})[s.id] || { count: 0 }, total = parseInt(s.totalLessons) || 0, used = window.usedLessons ? usedLessons(s, st) : st.count;
       return { s: s, done: !!r1(s).done, stage: stageOf(s), ts: ts, used: used, total: total, q: total ? used / total : 1 };
@@ -369,11 +369,12 @@
     });
     var ic = { done: '✓', part: '◐', no: '✗' };
     var h = '<div class="card"><div style="font-weight:800;font-size:15px">📊 לוח מנטור</div><div class="r1-f">' +
+      '<button class="' + (FIL.y26 ? 'on' : '') + '" onclick="lesson1.fil(\'y26\')">תלמידי 2026</button>' +
       '<button class="' + (FIL.reset ? 'on' : '') + '" onclick="lesson1.fil(\'reset\')">לא עברו איפוס</button>' +
       '<button class="' + (FIL.task ? 'on' : '') + '" onclick="lesson1.fil(\'task\')">לא ביצעו משימה</button>' +
       '<button class="' + (FIL.quota ? 'on' : '') + '" onclick="lesson1.fil(\'quota\')">ניצול נמוך</button>' +
       '<select onchange="lesson1.filStage(this.value)" style="border:1.5px solid #d1d5db;border-radius:99px;padding:4px 8px;font:600 12px Heebo"><option value="">כל השלבים</option>' + STAGES.map(function (x, i) { return '<option value="' + i + '"' + (String(FIL.stage) === String(i) ? ' selected' : '') + '>שלב ' + i + '</option>'; }).join('') + '</select></div>';
-    if (!rows.length) h += '<div class="r1-soon">אין תלמידים בסינון הזה</div>';
+    if (!rows.length) h += '<div class="r1-soon">' + (FIL.y26 ? 'אין תלמידי 2026 בסינון הזה' : 'עוד אין תלמידים ל-2027. תלמידי 2026 נמצאים תחת הכפתור "תלמידי 2026"') + '</div>';
     rows.forEach(function (r) {
       var lt = r.ts.lastRated ? ic[r.ts.lastRated.status] : (r.ts.last ? '…' : '–');
       h += '<div class="r1-row" onclick="openStudentModal(\'' + r.s.id + '\')"><b>' + E(window.adminName ? adminName(r.s) : (r.s.name || r.s.email)) + '</b>' +
