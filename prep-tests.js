@@ -367,6 +367,7 @@
     hub();
   };
   try { var ls = document.createElement('script'); ls.src = 'prep-course.js?t=' + Date.now(); document.body.appendChild(ls); } catch (e) { }
+  try { var lm = document.createElement('script'); lm.src = 'mental-coach.js?t=' + Date.now(); document.body.appendChild(lm); } catch (e) { }
   window.prepTests = { detail: detail, find: find, pickSel: pickSel, prep: prep, hub: hub, back: back, level: level, open: open, close: close, begin: begin, pick: pick, prev: prev, next: next, admin: admin, T: T };
 
   /* כרטיסים בעמוד הכלים: משכפלים את כרטיס "מבחן רמה" בלי לגעת בו */
