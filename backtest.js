@@ -199,7 +199,7 @@
 
   /* ============ שלבים 2-4: יומן עסקאות, דשבורד, שלב 1, השוואה, מנטור, ייצוא ============ */
   var TR = {}, AN = {};
-  var BIAS = ['שורי', 'דובי', 'דשדוש'], ERR = ['ללא', 'כניסה מוקדמת', 'הזזת סטופ', 'FOMO', 'יציאה מוקדמת', 'מחוץ לכללים', 'אחר'];
+  var BIAS = ['שורי', 'דובי', 'דשדוש'], ERR = ['ללא', 'כניסה מוקדמת', 'הזזת סטופ', 'FOMO', 'יציאה מוקדמת', 'מחוץ לכללים', 'נקמה', 'חמדנות', 'פחד', 'ביטחון יתר', 'אחר'];
   var YN = ['כן', 'לא'];
   var extCss = document.createElement('style');
   extCss.textContent = [
@@ -455,11 +455,59 @@
     h += '<div class="bt-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button class="bt-btn l" style="margin:0;width:auto;padding:6px 12px" onclick="btx.cal(\'' + fm(pm) + '\')">›</button><b>' + cm + ' · ' + usd(mt) + '</b><button class="bt-btn l" style="margin:0;width:auto;padding:6px 12px" onclick="btx.cal(\'' + fm(nm) + '\')">‹</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:rtl">' + cells + '</div></div>';
     return h;
   }
+
+  /* ---------- משמעת: חוקים, הפרות ומחירן ב-R ---------- */
+  function mins(t) { var m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; }
+  function wkKey(d) { if (!d) return '?'; var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - x.getDay()); return x.toISOString().slice(0, 10); }
+  function discFlags(s, rows) {
+    var cs = rows.map(function (t) { return calc(s, t); }), fl = rows.map(function () { return {}; });
+    var dMax = num(s.dMax), dCool = num(s.dCool), dLoss = num(s.dLoss), byDay = {};
+    rows.forEach(function (t, i) { if (!t.date) return; (byDay[t.date] = byDay[t.date] || []).push(i); });
+    Object.keys(byDay).forEach(function (d) {
+      var ix = byDay[d].slice().sort(function (a, b) { return (mins(rows[a].time) == null ? 9999 : mins(rows[a].time)) - (mins(rows[b].time) == null ? 9999 : mins(rows[b].time)) || a - b; }), cum = 0, prev = null;
+      ix.forEach(function (i, n) {
+        if (dMax != null && dMax > 0 && n >= dMax) fl[i].over = 1;
+        if (dLoss != null && dLoss > 0 && cum <= -dLoss) fl[i].limit = 1;
+        if (dCool != null && dCool > 0 && prev != null && cs[prev].R != null && cs[prev].R <= -0.1) { var a = mins(rows[prev].time), b = mins(rows[i].time); if (a != null && b != null && b - a < dCool) fl[i].cool = 1; }
+        if (cs[i].R != null) cum += cs[i].R; prev = i;
+      });
+    });
+    rows.forEach(function (t, i) { if (t.ok === 'לא') fl[i].manual = 1; if (t.err && t.err !== 'ללא') fl[i].emo = 1; fl[i].bad = !!(fl[i].over || fl[i].limit || fl[i].cool || fl[i].manual); });
+    return { cs: cs, fl: fl };
+  }
+  function vDisc(s) {
+    if (!need(s.id, 'tr')) return '<div class="bt-card">טוען...</div>';
+    var rows = TR[s.id], D = discFlags(s, rows), cs = D.cs, fl = D.fl;
+    var inp = function (k, l, ph) { return '<div><label class="bt-lbl" style="margin-top:0">' + l + '</label><input class="bt-in" type="number" min="0" step="any" placeholder="' + ph + '" value="' + (s[k] != null && s[k] !== '' ? s[k] : '') + '" ' + (ro() ? 'disabled ' : '') + 'onchange="btx.dr(\'' + k + '\',this.value)"></div>'; };
+    var h = '<div class="bt-hint" style="margin-top:0">חוקים שנקבעים בזמן רוגע, ואז נמדדים מול העסקאות. הכלי מסמן אוטומטית עסקאות שהפרו חוק, ומראה כמה R הן עלו.</div>' +
+      '<div class="bt-card"><b>החוקים שלי</b><div class="bt-row" style="margin-top:6px">' + inp('dMax', 'מקס׳ עסקאות ביום', 'למשל 3') + inp('dCool', 'הפסקה אחרי הפסד (דקות)', 'למשל 15') + inp('dLoss', 'הפסד יומי מקס׳ (R)', 'למשל 2') + '</div>' +
+      '<label class="bt-lbl">כללי אם-אז לשבוע הזה (כתוב בזמן רוגע)</label><textarea class="bt-in" rows="3" ' + (ro() ? 'disabled ' : '') + 'placeholder="למשל: אם נסגרתי בסטופ, אז אני קם מהמסך 10 דקות." onchange="btx.dr(\'dRules\',this.value)" style="width:100%;box-sizing:border-box">' + esc(s.dRules || '') + '</textarea></div>';
+    var idx = rows.map(function (_, i) { return i; }).filter(function (i) { return cs[i].R != null; });
+    if (!idx.length) return h + '<div class="bt-card" style="color:#6b7280">אין עדיין עסקאות עם תוצאה.</div>';
+    var sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); }, avg = function (a) { return a.length ? sum(a) / a.length : null; };
+    var bad = idx.filter(function (i) { return fl[i].bad; }), good = idx.filter(function (i) { return !fl[i].bad; });
+    var Rb = bad.map(function (i) { return cs[i].R; }), Rg = good.map(function (i) { return cs[i].R; }), all = sum(Rb) + sum(Rg);
+    var adh = Math.round(good.length / idx.length * 100), f1 = function (v) { return v == null ? '-' : (v > 0 ? '+' : '') + v.toFixed(2); }, cl = function (v) { return v == null ? '' : v >= 0 ? 'bt-pos' : 'bt-neg'; };
+    h += '<div class="bt-kp">' + [['עמידה בחוקים', adh + '%'], ['עסקאות מופרות', bad.length + ' מתוך ' + idx.length], ['R בעסקאות מופרות', '<span class="' + cl(sum(Rb)) + '">' + f1(sum(Rb)) + '</span>'], ['R בעסקאות נקיות', '<span class="' + cl(sum(Rg)) + '">' + f1(sum(Rg)) + '</span>'], ['ממוצע מופרות', '<span class="' + cl(avg(Rb)) + '">' + f1(avg(Rb)) + '</span>'], ['ממוצע נקיות', '<span class="' + cl(avg(Rg)) + '">' + f1(avg(Rg)) + '</span>']].map(function (k) { return '<div class="bt-k"><small>' + k[0] + '</small><b>' + k[1] + '</b></div>'; }).join('') + '</div>';
+    h += '<div class="bt-card"><b>מה ההפרות עלו</b><div style="font-size:14px;line-height:1.75;margin-top:6px">' +
+      (bad.length ? 'סך ה-R שלך הוא <b class="' + cl(all) + '">' + f1(all) + '</b>. אילו היית עומד בכל החוקים, הוא היה <b class="' + cl(sum(Rg)) + '">' + f1(sum(Rg)) + '</b>. ההפרות ' + (sum(Rb) < 0 ? 'עלו לך <b class="bt-neg">' + Math.abs(sum(Rb)).toFixed(2) + ' R</b>.' : 'הניבו <b class="bt-pos">' + sum(Rb).toFixed(2) + ' R</b>, אבל זו תוצאה של מזל, לא של תהליך שאפשר לסמוך עליו.') : 'אין הפרות מסומנות. כל העסקאות נעשו לפי החוקים.') + '</div></div>';
+    var cnt = function (k) { return idx.filter(function (i) { return fl[i][k]; }); }, rowT = function (n, k) { var a = cnt(k); return '<tr><td>' + n + '</td><td>' + a.length + '</td><td>' + (a.length ? f1(avg(a.map(function (i) { return cs[i].R; }))) : '-') + '</td><td>' + (a.length ? f1(sum(a.map(function (i) { return cs[i].R; }))) : '-') + '</td></tr>'; };
+    h += '<div class="bt-card"><b>סוג ההפרה</b><table class="bt-seg"><tr><th></th><th>עסקאות</th><th>R ממוצע</th><th>סה"כ R</th></tr>' + rowT('מעבר למספר העסקאות היומי', 'over') + rowT('כניסה לפני סיום ההפסקה אחרי הפסד', 'cool') + rowT('מסחר אחרי הגעה להפסד יומי מקסימלי', 'limit') + rowT('סימנתי "לא עמדתי בכללים"', 'manual') + '</table><div class="bt-hint">שלוש הראשונות מחושבות אוטומטית מהחוקים שהגדרת למעלה (דורשות תאריך ושעה בעסקאות).</div></div>';
+    var em = {}; idx.forEach(function (i) { var k = rows[i].err; if (!k || k === 'ללא') return; (em[k] = em[k] || []).push(cs[i].R); });
+    h += '<div class="bt-card"><b>לפי רגש וטעות</b><table class="bt-seg"><tr><th></th><th>עסקאות</th><th>R ממוצע</th><th>סה"כ R</th></tr>' + (Object.keys(em).length ? Object.keys(em).map(function (k) { return '<tr><td>' + esc(k) + '</td><td>' + em[k].length + '</td><td>' + f1(avg(em[k])) + '</td><td>' + f1(sum(em[k])) + '</td></tr>'; }).join('') : '<tr><td colspan="4" style="color:#9ca3af">אין עדיין עסקאות עם רגש או טעות מסומנים</td></tr>') + '</table></div>';
+    var aL = [], aW = [], seq = idx.slice().sort(function (a, b) { return String(rows[a].date || '').localeCompare(String(rows[b].date || '')) || (mins(rows[a].time) || 0) - (mins(rows[b].time) || 0) || a - b; });
+    for (var q = 1; q < seq.length; q++) { var pr = cs[seq[q - 1]].R, cu = cs[seq[q]].R; (pr <= -0.1 ? aL : aW).push(cu); }
+    h += '<div class="bt-card"><b>מה קורה אחרי הפסד</b><table class="bt-seg"><tr><th></th><th>עסקאות</th><th>R ממוצע</th></tr><tr><td>העסקה שאחרי הפסד</td><td>' + aL.length + '</td><td>' + f1(avg(aL)) + '</td></tr><tr><td>העסקה שאחרי רווח</td><td>' + aW.length + '</td><td>' + f1(avg(aW)) + '</td></tr></table><div class="bt-hint">אם העסקה שאחרי הפסד גרועה בעקביות, זה סימן לנקמה. הפתרון: הפסקה מוגדרת מראש.</div></div>';
+    var wk = {}; rows.forEach(function (t, i) { if (cs[i].R == null) return; var k = wkKey(t.date); (wk[k] = wk[k] || []).push(i); });
+    var wks = Object.keys(wk).filter(function (k) { return k !== '?'; }).sort().slice(-8);
+    if (wks.length) h += '<div class="bt-card"><b>עמידה בחוקים לפי שבוע</b><table class="bt-seg"><tr><th>שבוע שמתחיל ב-</th><th>עסקאות</th><th>עמידה</th><th>R נקי</th><th>R מופר</th></tr>' + wks.map(function (k) { var a = wk[k], g = a.filter(function (i) { return !fl[i].bad; }), b = a.filter(function (i) { return fl[i].bad; }); return '<tr><td>' + k.slice(8) + '.' + k.slice(5, 7) + '</td><td>' + a.length + '</td><td>' + Math.round(g.length / a.length * 100) + '%</td><td>' + f1(sum(g.map(function (i) { return cs[i].R; }))) + '</td><td>' + f1(sum(b.map(function (i) { return cs[i].R; }))) + '</td></tr>'; }).join('') + '</table></div>';
+    return h;
+  }
   function vData() {
     var s = curS(); if (!s) return noStrat();
-    var t = BT.dtab || 'dash', tabs = [['dash', 'דשבורד R'], ['pro', 'דשבורד $'], ['learn', 'עקומת למידה'], ['st1', 'שלב 1'], ['cmp', 'השוואה']];
+    var t = BT.dtab || 'dash', tabs = [['dash', 'דשבורד R'], ['pro', 'דשבורד $'], ['learn', 'עקומת למידה'], ['disc', 'משמעת'], ['st1', 'שלב 1'], ['cmp', 'השוואה']];
     return '<div style="margin-top:10px"></div>' + roBar() + picker(s) + '<div class="bt-tabs">' + tabs.map(function (x) { return '<div class="' + (t === x[0] ? 'on' : '') + '" onclick="btx.dtab(\'' + x[0] + '\')">' + x[1] + '</div>'; }).join('') + '</div>' +
-      (t === 'dash' ? vDash(s) : t === 'pro' ? vPro(s) : t === 'learn' ? vLearn(s) : t === 'st1' ? vStage1Body(s) : vCompare());
+      (t === 'dash' ? vDash(s) : t === 'pro' ? vPro(s) : t === 'learn' ? vLearn(s) : t === 'disc' ? vDisc(s) : t === 'st1' ? vStage1Body(s) : vCompare());
   }
 
   /* ---------- אזור מנטור ---------- */
@@ -572,6 +620,7 @@
     cal: function (m) { BT.cal = m; render(); },
     pv: function (k, v) { var p = {}; p[k] = k === 'pvSym' ? v : +v; persist(curS(), p).then(render); },
     dtab: function (t) { BT.dtab = t; render(); },
+    dr: function (k, v) { var p = {}; p[k] = k === 'dRules' ? v : (v === '' ? '' : +v); persist(curS(), p).then(render); },
     addRow: function () { var s = curS(); addTrade(s).then(function () { syncCount(s); render(); var tw = document.getElementById('bt-tw'); if (tw) { tw.scrollTop = tw.scrollHeight; var r = document.querySelectorAll('#bt-tb tbody tr'); var f = r[r.length - 1].querySelector('input'); if (f) f.focus(); } toast(); }).catch(function (e) { alert('הוספה נכשלה: ' + e.message); }); },
     ed: function (el) {
       var s = curS(), t = TR[s.id][el.dataset.i], patch = {};
@@ -591,7 +640,7 @@
         '<div class="bt-row" style="margin-top:6px">' + inp('maxT', 'יעד מקסימלי (מחיר)') + inp('minStop', 'סטופ מינימלי (מחיר)') + '</div>' +
         '<label class="bt-lbl">סוג סטופ</label><input class="bt-in" id="bt-q-stype" placeholder="בחר למטה או כתוב סוג חדש" style="width:100%;box-sizing:border-box"><div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">' + STYPES.map(function (x) { return '<span class="bt-chip" style="cursor:pointer" onclick="document.getElementById(\'bt-q-stype\').value=\'' + x + '\'">' + x + '</span>'; }).join('') + '</div>' +
         '<div class="bt-row" style="margin-top:6px"><div><label class="bt-lbl" style="margin-top:0">תאריך</label><input class="bt-in" id="bt-q-date" type="date"></div><div><label class="bt-lbl" style="margin-top:0">שעה</label><input class="bt-in" id="bt-q-time" type="time"></div></div>' +
-        '<label class="bt-lbl">עמד בכל הכללים?</label><select class="bt-in" id="bt-q-ok"><option>כן</option><option>לא</option></select>' +
+        '<div class="bt-row" style="margin-top:6px"><div><label class="bt-lbl" style="margin-top:0">עמד בכל הכללים?</label><select class="bt-in" id="bt-q-ok"><option>כן</option><option>לא</option></select></div><div><label class="bt-lbl" style="margin-top:0">רגש / טעות</label><select class="bt-in" id="bt-q-err">' + ERR.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></div></div>' +
         '<div id="bt-q-sum" class="bt-card" style="margin:10px 0 0;font-size:13px;line-height:1.7"></div><button class="bt-btn" onclick="btx.quickAdd()">הוסף עסקה</button></div>';
       q.oninput = q.onchange = btx.qcalc; btx.qcalc();
     },
@@ -613,7 +662,7 @@
     },
     quickAdd: function () {
       var s = curS(), g = function (k) { return document.getElementById('bt-q-' + k).value; }, nv = function (k) { return g(k) === '' ? '' : +g(k); };
-      var o = { dir: g('dir'), bias: g('bias'), entry: nv('entry'), stop: nv('stop'), target: nv('target'), exit: nv('exit'), maxT: nv('maxT'), minStop: nv('minStop'), stype: g('stype'), ok: g('ok'), img: g('link') };
+      var o = { dir: g('dir'), bias: g('bias'), entry: nv('entry'), stop: nv('stop'), target: nv('target'), exit: nv('exit'), maxT: nv('maxT'), minStop: nv('minStop'), stype: g('stype'), ok: g('ok'), err: g('err'), img: g('link') };
       if (g('date')) o.date = g('date'); if (g('time')) o.time = g('time');
       addTrade(s, o).then(function () { syncCount(s); render(); toast(); });
     },
