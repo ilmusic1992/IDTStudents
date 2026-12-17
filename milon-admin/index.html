@@ -83,7 +83,7 @@ label.chk input{margin-top:4px;accent-color:#1ED05F}
  firebase.initializeApp({apiKey:"AIzaSyBKCmkE2laXl9WUBCmaXxeXqVquSo3Qzyc",authDomain:"idt-students.firebaseapp.com",projectId:"idt-students",appId:"1:361267160747:web:5334870077c819827cb9ee"});
  var auth=firebase.auth(),db=firebase.firestore();
  var ADMINS=['HI21gFZ70fN1Pa77QetxCDvfBdo2','M4T2wnoJBEQ5vNUtgt22Pz8lphl1'];
- var TEXT=['lesson','track','trackName','category','name','hebrewName','abbr','fullName','tier','definitionSource','title','definition','examples','use','behind','tagline','alsoKnownAs','durationSec','internal','alsoIn'];
+ var TEXT=['status','hasAudio','lesson','track','trackName','category','name','hebrewName','abbr','fullName','tier','definitionSource','title','definition','examples','use','behind','tagline','alsoKnownAs','durationSec','internal','alsoIn'];
  var CH=800000;
  var $=function(i){return document.getElementById(i)};
  var cur={},curById={},PLAN=null,PKG=null,me=null;
@@ -117,6 +117,25 @@ label.chk input{margin-top:4px;accent-color:#1ED05F}
   });
  }
 
+
+ /* ---- המרת פורמט חבילה חדש (רשימה שטוחה) לפורמט הפנימי ---- */
+ var TRK_ID={'מבוא לשוק ההון':'intro','יסודות':'basic','SMC / ICT':'smc','אינדיקטורים':'ind','תבניות':'pat','פרופ פירמים וניהול סיכונים':'risk','מניות וניתוח פונדמנטלי':'fund','מאקרו וסנטימנט':'macro','חוזים עתידיים ושעות מסחר':'fut','ICT מתקדם':'ict2','אג״ח':'bonds','מט״ח':'fx','סחורות':'cmd','פנסיה, חיסכון וייעוץ':'pension','פסיכולוגיה ותהליך':'psy','וייקוף':'wyck','אופציות':'opt','סטטיסטיקה ובקטסט':'stats','שוק ההון הישראלי':'il','מבנה שוק ומסחר אלגוריתמי':'micro','ניהול תיקים ותאוריה':'port','השלמות: נרות, גרפים ואינדיקטורים':'more','קריפטו':'crypto','Order Flow':'orderflow'};
+ function normalize(raw){
+  if(!Array.isArray(raw))return raw;
+  var trk={},order=Object.keys(TRK_ID);
+  var cs=raw.map(function(c){
+   var ts=(c.tracks||[]).map(function(t){return{track:TRK_ID[t.track]||('x_'+t.track),trackName:t.track,category:t.category}});
+   var p=ts[0]||{track:'x',trackName:'',category:''},ex=[];
+   (c.example_labels||[]).forEach(function(l,i){ex.push({label:l,captions:c['example'+(i+1)]||[]})});
+   var internal=ts.length>0&&ts.every(function(t){return t.track==='orderflow'});
+   ts.forEach(function(t){var T=trk[t.track]=trk[t.track]||{id:t.track,name:t.trackName,cats:{},co:[]};if(!T.cats[t.category]){T.cats[t.category]=[];T.co.push(t.category)}T.cats[t.category].push({id:c.id,l:c.lesson})});
+   var al=(c.alias||'').split('/').map(function(x){return x.trim()}).filter(Boolean);
+   return{id:c.id,lesson:c.lesson,track:p.track,trackName:p.trackName,internal:internal,category:p.category,name:c.name,hebrewName:c.he,abbr:c.abbr,fullName:c.full,tier:c.level,definitionSource:c.itamar_definition?'itamar':'draft',status:c.status,hasAudio:!!c.has_audio,title:'מה זה '+c.name+'?',definition:c.definition||[],examples:ex,use:c.use||[],behind:c.why||[],tagline:c.he,alsoKnownAs:al,alsoIn:ts.slice(1),video:c.video,image:c.image};
+  });
+  var ids=order.filter(function(k){return trk[TRK_ID[k]]}).map(function(k){return TRK_ID[k]}).concat(Object.keys(trk).filter(function(k){return order.map(function(o){return TRK_ID[o]}).indexOf(k)<0}));
+  var tracks=ids.map(function(id){var T=trk[id];return{id:id,name:T.name,categories:T.co.map(function(n){return{name:n,concepts:T.cats[n].sort(function(a,b){return lessonKey(a.l)-lessonKey(b.l)}).map(function(x){return x.id})}})}});
+  return{version:'package-2026-12-17',count:cs.length,tracks:tracks,concepts:cs};
+ }
  /* ---- סריקה ---- */
  $('dir').addEventListener('change',function(ev){
   var files=[].slice.call(ev.target.files);if(!files.length)return;
@@ -128,7 +147,7 @@ label.chk input{margin-top:4px;accent-color:#1ED05F}
   var rel={};files.forEach(function(f){rel[f.webkitRelativePath.replace(/^[^\/]+\//,'')]=f});
   if(!rel['concepts.json'])throw new Error('לא נמצא concepts.json בתיקייה שנבחרה. בחר את התיקייה IDT_dictionary עצמה.');
   return rel['concepts.json'].text().then(function(t){
-   PKG=JSON.parse(t);
+   PKG=normalize(JSON.parse(t));
    if(!PKG.concepts||!PKG.concepts.length)throw new Error('concepts.json ריק או בפורמט לא צפוי.');
    return loadCurrent();
   }).then(function(){
@@ -159,7 +178,7 @@ label.chk input{margin-top:4px;accent-color:#1ED05F}
      .map(function(a){return'<div class="stat"><b>'+a[1]+'</b><span>'+a[0]+'</span></div>'}).join('');
     $('scanMsg').innerHTML='<span class="ok">הסריקה הסתיימה. עדיין לא נכתב דבר.</span>';
     var cnt={};plan.forEach(function(p){cnt[p.c.track]=(cnt[p.c.track]||0)+1});
-    var SENS={pension:1};
+    var SENS={pension:1,orderflow:1};
     $('trk').innerHTML=(PKG.tracks||[]).filter(function(tr){return cnt[tr.id]}).map(function(tr){
      return'<label class="chk" style="margin:2px 0"><input type="checkbox" data-tr="'+tr.id+'"'+(SENS[tr.id]?'':' checked')+'><span>'+tr.name+' ('+cnt[tr.id]+')'+(SENS[tr.id]?' · רגיש, לא מסומן כברירת מחדל':'')+'</span></label>'}).join('');
     $('trkNote').textContent='מסלול שלא מסומן לא נכנס למילון בכלל. אפשר לייבא אותו בהמשך בהרצה נוספת.';
