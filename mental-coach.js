@@ -7,10 +7,10 @@
 
   /* ---------- תוכן ---------- */
   var EM = [
-    { k: 'fear', n: 'פחד', i: '😨' }, { k: 'greed', n: 'חמדנות', i: '🤑' }, { k: 'revenge', n: 'נקמה', i: '😡' },
-    { k: 'fomo', n: 'FOMO', i: '🏃' }, { k: 'overconf', n: 'ביטחון יתר', i: '😎' }, { k: 'boredom', n: 'שעמום', i: '🥱' }, { k: 'calm', n: 'רגוע וממוקד', i: '😌' }
+    { k: 'fear', n: 'פחד' }, { k: 'greed', n: 'חמדנות' }, { k: 'revenge', n: 'נקמה' },
+    { k: 'fomo', n: 'FOMO' }, { k: 'overconf', n: 'ביטחון יתר' }, { k: 'boredom', n: 'שעמום' }, { k: 'calm', n: 'רגוע וממוקד' }
   ];
-  function emName(k) { var e = EM.find(function (x) { return x.k === k; }); return e ? e.i + ' ' + e.n : ''; }
+  function emName(k) { var e = EM.find(function (x) { return x.k === k; }); return e ? e.n : ''; }
   var TOOLS = {
     fear: { sign: 'מפספס כניסות טובות, יוצא מוקדם, מקטין יעד', tool: 'תן שם והקטן סיכון. אמור לעצמך "אני מרגיש פחד", ואז הקטן את הסיכון עד שהוא לא מפחיד. נכנס לפי הכללים, רק בגודל קטן יותר.', rule: 'אם אני רואה סטאפ ומתחיל להסס, אז אני כותב מה אני מפחד ממנו ונכנס בסיכון מוקטן.' },
     greed: { sign: 'מזיז יעד, מוסיף פוזיציה בלי תוכנית, "עוד קצת"', tool: 'יעד כתוב לפני הכניסה. קבע יעד ואל תשנה אותו תוך כדי. מותר רק לסגור חלק מהפוזיציה לפי התוכנית.', rule: 'אם המחיר מתקרב ליעד שקבעתי, אז אני סוגר לפי התוכנית ולא מזיז את היעד.' },
@@ -55,29 +55,32 @@
   var css = document.createElement('style');
   css.textContent = [
     '#mental-checkins{display:none !important}',
-    '#mc27{margin:6px 0 16px}',
-    '.mc27-h{font-weight:800;font-size:15px;margin:14px 2px 8px}',
-    '.mc27-cat{display:flex;align-items:center;gap:12px;padding:15px;border-radius:16px;border:1px solid rgba(212,176,106,.45);background:rgba(255,255,255,.72);margin-bottom:10px;cursor:pointer;box-shadow:0 8px 22px rgba(80,60,20,.07)}',
-    '.mc27-cat .ic{font-size:30px;flex:none}.mc27-cat b{display:block;font-size:16px}.mc27-cat small{color:#6b6150;font-size:12.5px;line-height:1.4}',
-    '.mc27-chip{margin-inline-start:auto;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:#eee9dc;color:#6b6150;flex:none;white-space:nowrap}',
-    '.mc27-chip.ok{background:#dcfce7;color:#166534}.mc27-chip.warn{background:#fef3c7;color:#92400e}.mc27-chip.bad{background:#fee2e2;color:#991b1b}',
-    '.mc27-card{border-radius:16px;border:1px solid rgba(212,176,106,.45);background:rgba(255,255,255,.75);padding:15px;margin-bottom:12px}',
-    '.mc27-card h3{font-size:15px;margin:0 0 6px}.mc27-card p{margin:4px 0;font-size:13.5px;line-height:1.55;color:#3b3426}',
-    '.mc27-back{background:none;border:0;font:700 13px Heebo,sans-serif;color:#0f4a31;cursor:pointer;padding:4px 0;margin-bottom:6px}',
-    '.mc27-chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}',
-    '.mc27-pick{border:1.5px solid rgba(212,176,106,.6);background:#fff;border-radius:99px;padding:7px 12px;font:600 13px Heebo,sans-serif;cursor:pointer;color:#2b2415}',
-    '.mc27-pick.on{background:#0f4a31;border-color:#0f4a31;color:#f3dea0}',
-    '.mc27-sel,.mc27-txt{width:100%;box-sizing:border-box;border:1.5px solid rgba(212,176,106,.6);border-radius:12px;padding:10px;font:14px Heebo,sans-serif;background:#fff;margin:4px 0;color:#2b2415}',
-    '.mc27-btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;background:linear-gradient(135deg,#0f4a31,#07281c);color:#f3dea0;font:800 15px Heebo,sans-serif;cursor:pointer;margin-top:10px}',
-    '.mc27-btn.l{background:#fff;color:#0f4a31;border:1.5px solid #0f4a31}',
-    '.mc27-sl{margin:10px 0}.mc27-sl label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700}.mc27-sl input{width:100%;accent-color:#0f4a31}',
-    '.mc27-verdict{border-radius:16px;padding:16px;margin:12px 0;text-align:center}.mc27-verdict.g{background:#dcfce7;color:#14532d}.mc27-verdict.y{background:#fef3c7;color:#78350f}.mc27-verdict.r{background:#fee2e2;color:#7f1d1d}',
-    '.mc27-verdict b{font-size:20px;display:block;margin-bottom:4px}',
-    '.mc27-task{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(212,176,106,.3);font-size:13.5px;line-height:1.5;cursor:pointer}',
-    '.mc27-task:first-of-type{border-top:0}.mc27-task i{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid #0f4a31;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:#fff;font-size:13px}',
-    '.mc27-task.done i{background:#0f4a31}.mc27-task.done span{color:#6b6150;text-decoration:line-through}',
-    '.mc27-bar{height:8px;border-radius:99px;background:#eee9dc;overflow:hidden;margin:6px 0}.mc27-bar div{height:100%;background:linear-gradient(90deg,#0f4a31,#22a06b)}',
-    '.mc27-note{font-size:12px;color:#6b6150;margin-top:6px}'
+    '#mc27{margin:4px 0 18px}',
+    '.mc27-h{font-weight:700;font-size:11.5px;letter-spacing:.08em;color:#7a6f58;margin:22px 2px 8px}',
+    '.mc27-cat{display:flex;align-items:center;gap:16px;padding:18px 16px;border:1px solid rgba(60,50,30,.18);border-radius:6px;background:#fffdf9;margin-bottom:8px;cursor:pointer}',
+    '.mc27-cat:hover{border-color:#0f4a31}',
+    '.mc27-cat .no{flex:none;font:600 13px Heebo,sans-serif;color:#a08a52;width:22px}',
+    '.mc27-cat b{display:block;font-size:16px;font-weight:700;color:#1f1a10;margin-bottom:3px}.mc27-cat small{color:#5f5642;font-size:13px;line-height:1.5}',
+    '.mc27-chip{margin-inline-start:auto;font-size:12px;font-weight:600;color:#7a6f58;flex:none;white-space:nowrap}',
+    '.mc27-chip.ok{color:#0f4a31}.mc27-chip.warn{color:#8a5a00}.mc27-chip.bad{color:#9b2c2c}',
+    '.mc27-card{border:1px solid rgba(60,50,30,.18);border-radius:6px;background:#fffdf9;padding:18px;margin-bottom:12px}',
+    '.mc27-card h3{font-size:15px;font-weight:700;margin:0 0 8px;color:#1f1a10}.mc27-card p{margin:6px 0;font-size:14px;line-height:1.65;color:#3b3426}',
+    '.mc27-back{background:none;border:0;font:600 13px Heebo,sans-serif;color:#5f5642;cursor:pointer;padding:4px 0;margin-bottom:8px}',
+    '.mc27-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}',
+    '.mc27-pick{border:1px solid rgba(60,50,30,.28);background:#fff;border-radius:4px;padding:8px 14px;font:500 13.5px Heebo,sans-serif;cursor:pointer;color:#2b2415}',
+    '.mc27-pick.on{background:#0f4a31;border-color:#0f4a31;color:#fff}',
+    '.mc27-sel,.mc27-txt{width:100%;box-sizing:border-box;border:1px solid rgba(60,50,30,.28);border-radius:4px;padding:11px;font:14px Heebo,sans-serif;background:#fff;margin:5px 0;color:#2b2415}',
+    '.mc27-btn{display:block;width:100%;border:0;border-radius:4px;padding:13px;background:#0f4a31;color:#fff;font:600 14.5px Heebo,sans-serif;cursor:pointer;margin-top:10px}',
+    '.mc27-btn.l{background:transparent;color:#0f4a31;border:1px solid #0f4a31}',
+    '.mc27-sl{margin:14px 0}.mc27-sl label{display:flex;justify-content:space-between;font-size:14px;font-weight:500}.mc27-sl input{width:100%;accent-color:#0f4a31}',
+    '.mc27-verdict{border-radius:4px;padding:16px 18px;margin:12px 0;text-align:right;background:#fffdf9;border:1px solid rgba(60,50,30,.18);border-right:4px solid #999;line-height:1.65;font-size:14px;color:#2b2415}',
+    '.mc27-verdict.g{border-right-color:#1f7a4f}.mc27-verdict.y{border-right-color:#c58a00}.mc27-verdict.r{border-right-color:#b3322f}',
+    '.mc27-verdict b{font-size:16px;display:block;margin-bottom:4px}',
+    '.mc27-task{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid rgba(60,50,30,.12);font-size:14px;line-height:1.6;cursor:pointer}',
+    '.mc27-task:first-of-type{border-top:0}.mc27-task i{flex:none;width:20px;height:20px;border-radius:3px;border:1.5px solid #5f5642;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;color:#fff;font-size:12px;margin-top:2px}',
+    '.mc27-task.done i{background:#0f4a31;border-color:#0f4a31}.mc27-task.done span{color:#8a8068}',
+    '.mc27-bar{height:4px;border-radius:0;background:#e6dfcd;overflow:hidden;margin:8px 0}.mc27-bar div{height:100%;background:#0f4a31}',
+    '.mc27-note{font-size:12.5px;color:#7a6f58;margin-top:8px;line-height:1.5}'
   ].join('');
   document.head.appendChild(css);
 
@@ -110,26 +113,26 @@
 
   function vHome() {
     var d = ST.daily, o = ST.owl, p = ST.path;
-    var h = '<div class="mc27-h">בחר סוג אימון</div>' +
-      '<div class="mc27-cat" onclick="mc27.go(\'daily\')"><div class="ic">🌱</div><div><b>אימון יומי</b><small>כלל אחד להיום, שם לרגש וכלי קצר. 3 עד 5 דקות.</small></div>' + (d ? '<span class="mc27-chip ok">בוצע היום</span>' : '<span class="mc27-chip">לא בוצע</span>') + '</div>' +
-      '<div class="mc27-cat" onclick="mc27.go(\'owl\')"><div class="ic">🦉</div><div><b>בדיקת ינשוף לפני מסחר</b><small>דקה אחת: האם אני במצב לסחור, ובאיזה גודל.</small></div>' + verdictChip(o) + '</div>' +
-      '<div class="mc27-cat" onclick="mc27.go(\'paths\')"><div class="ic">🧭</div><div><b>עבודה מנטלית לטווח ארוך</b><small>מסלול של 4 שבועות לבעיה אחת: פחד, חמדנות, נקמה ועוד.</small></div>' + (p ? '<span class="mc27-chip ok">' + pathProgress(p) + '%</span>' : '<span class="mc27-chip">בחר מסלול</span>') + '</div>';
-    if (o && o.verdict === 'r') h += '<div class="mc27-verdict r"><b>היום אדום</b>לפי הבדיקה של הבוקר עדיף לא לסחור, או לסחור קטן במיוחד.</div>';
-    h += '<div class="mc27-note">הצ\'ק-אין המפורט של סוף היום והסיכום השבועי נמצאים בתוך אימון יומי ובעבודה לטווח ארוך.</div>';
+    var h = '<div class="mc27-h">מסגרת העבודה</div>' +
+      '<div class="mc27-cat" onclick="mc27.go(\'daily\')"><span class="no">01</span><div><b>אימון יומי</b><small>כלל אחד להיום, זיהוי הרגש וכלי מעשי. כ-5 דקות.</small></div>' + (d ? '<span class="mc27-chip ok">הושלם היום</span>' : '<span class="mc27-chip">לא בוצע</span>') + '</div>' +
+      '<div class="mc27-cat" onclick="mc27.go(\'owl\')"><span class="no">02</span><div><b>בדיקת ינשוף לפני מסחר</b><small>הערכת מוכנות קצרה: האם לסחור היום, ובאיזה היקף.</small></div>' + verdictChip(o) + '</div>' +
+      '<div class="mc27-cat" onclick="mc27.go(\'paths\')"><span class="no">03</span><div><b>עבודה מנטלית לטווח ארוך</b><small>תהליך של ארבעה שבועות סביב דפוס אחד: פחד, חמדנות, נקמה ועוד.</small></div>' + (p ? '<span class="mc27-chip ok">' + pathProgress(p) + '%</span>' : '<span class="mc27-chip">בחירת מסלול</span>') + '</div>';
+    if (o && o.verdict === 'r') h += '<div class="mc27-verdict r"><b>יום אדום</b>לפי הבדיקה שביצעת, עדיף לא לסחור היום, או לסחור בהיקף מינימלי.</div>';
+    h += '<div class="mc27-note">הצ\'ק-אין המפורט של סוף היום והסיכום השבועי נמצאים בתוך האימון היומי והעבודה לטווח ארוך.</div>';
     return h;
   }
 
   function vDaily() {
     var di = Math.floor(Date.now() / 864e5), tk = TOOL_ORDER[di % TOOL_ORDER.length], T = TOOLS[tk];
     var done = ST.daily;
-    var h = '<button class="mc27-back" onclick="mc27.go(\'home\')">‹ חזרה</button><div class="mc27-card"><h3>🌱 אימון יומי</h3><p>שלושה צעדים קצרים. המטרה היא להתאמן על הרגל קטן, כדי שיהיה מוכן ברגע לחץ.</p></div>';
+    var h = '<button class="mc27-back" onclick="mc27.go(\'home\')">‹ חזרה</button><div class="mc27-card"><h3>אימון יומי</h3><p>שלושה צעדים קצרים. המטרה היא לבנות הרגל שיהיה זמין לך ברגע של לחץ.</p></div>';
     if (done) {
-      h += '<div class="mc27-verdict g"><b>האימון של היום הושלם ✓</b>הכלל שלך: ' + E(done.rule || '') + '</div>';
+      h += '<div class="mc27-verdict g"><b>האימון של היום הושלם</b>הכלל שלך: ' + E(done.rule || '') + '</div>';
     }
-    h += '<div class="mc27-card"><h3>1. הכלל של היום (אם-אז)</h3><p>תוכנית שנקבעת מראש עוזרת יותר מניסיון להתאפק בזמן אמת.</p>' +
+    h += '<div class="mc27-card"><h3>1. הכלל של היום (אם-אז)</h3><p>החלטה שנקבעה מראש מחזיקה טוב יותר מהחלטה שמתקבלת בלחץ.</p>' +
       '<select class="mc27-sel" id="mc27-t"><option value="">אם...</option>' + TRIGS.map(function (x) { return '<option>' + E(x) + '</option>'; }).join('') + '</select>' +
       '<select class="mc27-sel" id="mc27-a"><option value="">אז אני...</option>' + ACTS.map(function (x) { return '<option>' + E(x) + '</option>'; }).join('') + '</select></div>';
-    h += '<div class="mc27-card"><h3>2. מה הרגש שהכי הרגשת אתמול במסחר?</h3><div class="mc27-chips" id="mc27-em">' + EM.map(function (e) { return '<span class="mc27-pick" data-k="' + e.k + '" onclick="mc27.pickEm(this)">' + e.i + ' ' + e.n + '</span>'; }).join('') + '</div><div class="mc27-note">מתן שם לרגש מוריד את העוצמה שלו. לא צריך לשפוט.</div></div>';
+    h += '<div class="mc27-card"><h3>2. איזה רגש השפיע עליך יותר מכול במסחר האחרון?</h3><div class="mc27-chips" id="mc27-em">' + EM.map(function (e) { return '<span class="mc27-pick" data-k="' + e.k + '" onclick="mc27.pickEm(this)">' + e.n + '</span>'; }).join('') + '</div><div class="mc27-note">זיהוי מדויק של הרגש מקטין את השפעתו על ההחלטה הבאה.</div></div>';
     h += '<div class="mc27-card"><h3>3. כלי היום: ' + emName(tk) + '</h3><p><b>איך זה נראה:</b> ' + E(T.sign) + '</p><p>' + E(T.tool) + '</p><p><b>משפט אם-אז:</b> ' + E(T.rule) + '</p></div>';
     h += '<div class="mc27-card"><h3>סיכום סוף יום</h3><p>עמדתי בכללים שלי היום?</p><div class="mc27-chips" id="mc27-fol">' + ['כן', 'חלקית', 'לא'].map(function (x) { return '<span class="mc27-pick" data-k="' + x + '" onclick="mc27.pickFol(this)">' + x + '</span>'; }).join('') + '</div>' +
       '<div class="mc27-note">מדד של תהליך, לא של רווח.</div><button class="mc27-btn l" onclick="openCheckin(\'eod\')">צ\'ק-אין סוף יום מפורט (נקודות)</button></div>';
@@ -139,10 +142,10 @@
 
   function vOwl() {
     var o = ST.owl, sl = function (k, l, v) { return '<div class="mc27-sl"><label><span>' + l + '</span><span id="mc27-v-' + k + '">' + v + '</span></label><input type="range" min="1" max="10" value="' + v + '" id="mc27-' + k + '" oninput="document.getElementById(\'mc27-v-' + k + '\').textContent=this.value"></div>'; };
-    var h = '<button class="mc27-back" onclick="mc27.go(\'home\')">‹ חזרה</button><div class="mc27-card"><h3>🦉 בדיקת ינשוף לפני מסחר</h3><p>דקה אחת של כנות לפני שפותחים גרף. התוצאה היא החלטה: סוחרים כרגיל, סוחרים קטן, או לא סוחרים.</p></div>';
+    var h = '<button class="mc27-back" onclick="mc27.go(\'home\')">‹ חזרה</button><div class="mc27-card"><h3>בדיקת ינשוף לפני מסחר</h3><p>הערכה כנה של המצב שלך לפני שפותחים גרף. התוצאה היא החלטה: לסחור כרגיל, להקטין היקף, או לא לסחור.</p></div>';
     if (o) h += '<div class="mc27-verdict ' + o.verdict + '"><b>' + { g: 'ירוק', y: 'צהוב', r: 'אדום' }[o.verdict] + '</b>הבדיקה של היום כבר נשמרה. אפשר לעדכן אותה.</div>';
     h += '<div class="mc27-card">' + sl('sleep', 'איך ישנתי', o && o.a ? o.a.sleep : 7) + sl('calm', 'כמה אני רגוע מדברים שמחוץ למסחר', o && o.a ? o.a.calm : 7) + sl('energy', 'אנרגיה פיזית (אכלתי, שתיתי)', o && o.a ? o.a.energy : 7) + sl('press', 'כמה אני לחוץ להרוויח או להחזיר היום', o && o.a ? o.a.press : 3) + '</div>';
-    h += '<div class="mc27-card"><h3>מה אני מרגיש עכשיו?</h3><div class="mc27-chips" id="mc27-oem">' + EM.map(function (e) { return '<span class="mc27-pick' + (o && o.emotion === e.k ? ' on' : '') + '" data-k="' + e.k + '" onclick="mc27.pickOem(this)">' + e.i + ' ' + e.n + '</span>'; }).join('') + '</div>' +
+    h += '<div class="mc27-card"><h3>מה אני מרגיש עכשיו?</h3><div class="mc27-chips" id="mc27-oem">' + EM.map(function (e) { return '<span class="mc27-pick' + (o && o.emotion === e.k ? ' on' : '') + '" data-k="' + e.k + '" onclick="mc27.pickOem(this)">' + e.n + '</span>'; }).join('') + '</div>' +
       '<p>יש לי תוכנית כתובה להיום?</p><div class="mc27-chips" id="mc27-plan">' + ['כן', 'לא'].map(function (x) { return '<span class="mc27-pick' + (o && o.plan === x ? ' on' : '') + '" data-k="' + x + '" onclick="mc27.pickPlan(this)">' + x + '</span>'; }).join('') + '</div></div>';
     h += '<button class="mc27-btn" onclick="mc27.saveOwl()">חשב החלטה</button><div id="mc27-res"></div>';
     return h;
@@ -150,12 +153,12 @@
 
   function vPaths() {
     var p = ST.path;
-    var h = '<button class="mc27-back" onclick="mc27.go(\'home\')">‹ חזרה</button><div class="mc27-card"><h3>🧭 עבודה מנטלית לטווח ארוך</h3><p>כל בעיה דורשת עבודה אחרת. בחר את מה שהכי מזיק לך בביצוע, ועבוד עליו 4 שבועות. מסלול אחד בכל פעם.</p></div>';
+    var h = '<button class="mc27-back" onclick="mc27.go(\'home\')">‹ חזרה</button><div class="mc27-card"><h3>עבודה מנטלית לטווח ארוך</h3><p>כל דפוס דורש עבודה אחרת. בחר את הדפוס שפוגע בביצועים שלך יותר מכל, ועבוד עליו ארבעה שבועות. מסלול אחד בכל פעם.</p></div>';
     if (p) {
       var tr = PATHS[p.track];
       h += '<div class="mc27-card"><h3>המסלול הנוכחי: ' + E(tr.t) + '</h3><div class="mc27-bar"><div style="width:' + pathProgress(p) + '%"></div></div><p>' + pathProgress(p) + '% הושלמו.</p><button class="mc27-btn l" onclick="mc27.go(\'path\')">המשך למסלול</button></div>';
     }
-    h += '<div class="mc27-h">מסלולים</div>' + PATH_ORDER.map(function (k) { var x = PATHS[k]; return '<div class="mc27-cat" onclick="mc27.start(\'' + k + '\')"><div class="ic">' + EM.find(function (e) { return e.k === k; }).i + '</div><div><b>' + E(x.t) + '</b><small>' + E(x.d) + '</small></div>' + (p && p.track === k ? '<span class="mc27-chip ok">פעיל</span>' : '') + '</div>'; }).join('');
+    h += '<div class="mc27-h">מסלולים</div>' + PATH_ORDER.map(function (k, ix) { var x = PATHS[k]; return '<div class="mc27-cat" onclick="mc27.start(\'' + k + '\')"><span class="no">0' + (ix + 1) + '</span><div><b>' + E(x.t) + '</b><small>' + E(x.d) + '</small></div>' + (p && p.track === k ? '<span class="mc27-chip ok">פעיל</span>' : '') + '</div>'; }).join('');
     h += '<button class="mc27-btn l" onclick="openCheckin(\'weekstart\')">תחילת שבוע (צ\'ק-אין)</button><button class="mc27-btn l" onclick="openCheckin(\'weekend\')">סיכום שבועי (צ\'ק-אין)</button>';
     return h;
   }
@@ -206,7 +209,7 @@
       var tool = TOOLS[em] ? '<p><b>כלי לרגש שבחרת:</b> ' + E(TOOLS[em].tool) + '</p><p><b>אם-אז:</b> ' + E(TOOLS[em].rule) + '</p>' : '';
       dbm().doc(id('owl')).set(d).then(function () {
         ST.owl = d; refreshScore();
-        $('mc27-res').innerHTML = '<div class="mc27-verdict ' + v + '"><b>' + { g: '🟢 ירוק', y: '🟡 צהוב', r: '🔴 אדום' }[v] + '</b>' + act + (why.length ? '<br><small>' + E(why.join('. ')) + '.</small>' : '') + '<br><small>ציון מוכנות ' + d.readiness + ' מתוך 100</small></div>' + (tool ? '<div class="mc27-card">' + tool + '</div>' : '');
+        $('mc27-res').innerHTML = '<div class="mc27-verdict ' + v + '"><b>' + { g: 'ירוק', y: 'צהוב', r: 'אדום' }[v] + '</b>' + act + (why.length ? '<br><small>' + E(why.join('. ')) + '.</small>' : '') + '<br><small>ציון מוכנות ' + d.readiness + ' מתוך 100</small></div>' + (tool ? '<div class="mc27-card">' + tool + '</div>' : '');
         try { $('mc27-res').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { }
       }).catch(function (e) { alert('שגיאה בשמירה: ' + e.message); });
     },
