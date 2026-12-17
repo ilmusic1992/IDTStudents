@@ -85,7 +85,8 @@
   document.head.appendChild(css);
 
   /* ---------- מצב ---------- */
-  var V = { v: 'home' }, ST = { loaded: false, daily: null, owl: null, path: null };
+  var V = { v: 'home' }, ST = { loaded: false, daily: null, owl: null, path: null, rules: null, hist: [] };
+  function wkStart(dt) { var d = new Date((dt || today()) + 'T12:00:00'); d.setDate(d.getDate() - d.getDay()); return d.toISOString().slice(0, 10); }
   function me() { return window.currentUser; }
   function today() { return typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10); }
   function dbm() { return db.collection('mental'); }
@@ -98,7 +99,8 @@
   function load() {
     if (!me()) return;
     var uid = me().uid;
-    Promise.all([dbm().doc(id('daily')).get(), dbm().doc(id('owl')).get(), dbm().where('uid', '==', uid).where('type', '==', 'path').get()]).then(function (r) {
+    Promise.all([dbm().doc(id('daily')).get(), dbm().doc(id('owl')).get(), dbm().where('uid', '==', uid).where('type', '==', 'path').get(), dbm().doc(id('rules', wkStart())).get(), dbm().where('uid', '==', uid).where('type', '==', 'daily').get()]).then(function (r) {
+      ST.rules = r[3].exists ? r[3].data() : null; ST.hist = r[4].docs.map(function (d) { return d.data(); });
       ST.daily = r[0].exists ? r[0].data() : null; ST.owl = r[1].exists ? r[1].data() : null;
       var ps = r[2].docs.map(function (d) { return d.data(); }); ps.sort(function (a, b) { return String(b.startDate).localeCompare(String(a.startDate)); });
       ST.paths = ps; ST.path = ps.find(function (p) { return !p.ended; }) || null; ST.loaded = true; render();
@@ -134,8 +136,9 @@
       '<select class="mc27-sel" id="mc27-a"><option value="">אז אני...</option>' + ACTS.map(function (x) { return '<option>' + E(x) + '</option>'; }).join('') + '</select></div>';
     h += '<div class="mc27-card"><h3>2. איזה רגש השפיע עליך יותר מכול במסחר האחרון?</h3><div class="mc27-chips" id="mc27-em">' + EM.map(function (e) { return '<span class="mc27-pick" data-k="' + e.k + '" onclick="mc27.pickEm(this)">' + e.n + '</span>'; }).join('') + '</div><div class="mc27-note">זיהוי מדויק של הרגש מקטין את השפעתו על ההחלטה הבאה.</div></div>';
     h += '<div class="mc27-card"><h3>3. כלי היום: ' + emName(tk) + '</h3><p><b>איך זה נראה:</b> ' + E(T.sign) + '</p><p>' + E(T.tool) + '</p><p><b>משפט אם-אז:</b> ' + E(T.rule) + '</p></div>';
-    h += '<div class="mc27-card"><h3>סיכום סוף יום</h3><p>עמדתי בכללים שלי היום?</p><div class="mc27-chips" id="mc27-fol">' + ['כן', 'חלקית', 'לא'].map(function (x) { return '<span class="mc27-pick" data-k="' + x + '" onclick="mc27.pickFol(this)">' + x + '</span>'; }).join('') + '</div>' +
-      '<div class="mc27-note">מדד של תהליך, לא של רווח.</div><button class="mc27-btn l" onclick="openCheckin(\'eod\')">צ\'ק-אין סוף יום מפורט (נקודות)</button></div>';
+    var rl = ST.rules && ST.rules.rules ? ST.rules.rules : [];
+    h += '<div class="mc27-card"><h3>סיכום סוף יום: עמדתי בחוקים?</h3>' + (rl.length ? rl.map(function (t, i) { return '<p>' + E(t) + '</p><div class="mc27-chips">' + ['כן', 'לא'].map(function (x) { return '<span class="mc27-pick' + (done && done.kept && done.kept[i] === (x === 'כן') ? ' on' : '') + '" data-i="' + i + '" data-k="' + x + '" onclick="mc27.pickKept(this)">' + x + '</span>'; }).join('') + '</div>'; }).join('') + '<div class="mc27-note">מדד של תהליך, לא של רווח. עמידה בחוק היא ההצלחה.</div>' : '<p>עדיין לא הגדרת חוקים לשבוע הזה. חוקים שנקבעים בזמן רוגע הם הבסיס למדידה.</p>') +
+      '<button class="mc27-btn l" onclick="mc27.go(\'rules\')">' + (rl.length ? 'עריכת החוקים לשבוע' : 'הגדרת חוקים לשבוע') + '</button><button class="mc27-btn l" onclick="mc27.go(\'prog\')">ההתקדמות שלי</button><button class="mc27-btn l" onclick="openCheckin(\'eod\')">צ\'ק-אין סוף יום מפורט (נקודות)</button></div>';
     h += '<button class="mc27-btn" onclick="mc27.saveDaily()">' + (done ? 'עדכון האימון של היום' : 'סיום אימון יומי') + '</button>';
     return h;
   }
@@ -174,9 +177,34 @@
     return h;
   }
 
+
+  function vRules() {
+    var rl = ST.rules && ST.rules.rules ? ST.rules.rules : [];
+    var h = '<button class="mc27-back" onclick="mc27.go(\'daily\')">‹ חזרה</button><div class="mc27-card"><h3>החוקים שלי לשבוע</h3><p>עד שלושה חוקים בניסוח אם-אז. כתוב אותם עכשיו, בזמן רוגע. בסוף כל יום תסמן אם עמדת בהם, וכך נמדד התהליך.</p>' +
+      [0, 1, 2].map(function (i) { return '<input class="mc27-txt" id="mc27-r' + i + '" placeholder="חוק ' + (i + 1) + ': אם..., אז אני..." value="' + E(rl[i] || '') + '">'; }).join('') + '<button class="mc27-btn" onclick="mc27.saveRules()">שמירת החוקים</button></div>';
+    h += '<div class="mc27-h">הצעות לפי דפוס</div>' + TOOL_ORDER.map(function (k) { return '<div class="mc27-cat" onclick="mc27.fillRule(\'' + k + '\')"><span class="no"></span><div><b>' + E(EM.find(function (e) { return e.k === k; }).n) + '</b><small>' + E(TOOLS[k].rule) + '</small></div></div>'; }).join('');
+    return h;
+  }
+  function vProg() {
+    var H = (ST.hist || []).filter(function (d) { return d.kept && Object.keys(d.kept).length; }), h = '<button class="mc27-back" onclick="mc27.go(\'daily\')">‹ חזרה</button>';
+    if (!H.length) return h + '<div class="mc27-card"><h3>ההתקדמות שלי</h3><p>אין עדיין נתונים. אחרי שתסמן עמידה בחוקים בסוף יום, תראה כאן אחוז עמידה לפי שבוע, איזה חוק נשבר הכי הרבה, ובאיזה רגש.</p></div>';
+    var wk = {}, rule = {}, emo = {}, tot = 0, ok = 0;
+    H.forEach(function (d) {
+      var w = wkStart(d.date), rl = d.rules || [], keys = Object.keys(d.kept), broke = false;
+      wk[w] = wk[w] || { n: 0, k: 0 };
+      keys.forEach(function (i) { var v = d.kept[i]; wk[w].n++; tot++; if (v) { wk[w].k++; ok++; } else { broke = true; var t = rl[i] || 'חוק ' + (+i + 1); rule[t] = (rule[t] || 0) + 1; } });
+      if (broke && d.emotion) emo[d.emotion] = (emo[d.emotion] || 0) + 1;
+    });
+    var ws = Object.keys(wk).sort().slice(-8), top = function (o) { var k = Object.keys(o).sort(function (a, b) { return o[b] - o[a]; })[0]; return k ? [k, o[k]] : null; }, tr = top(rule), te = top(emo);
+    h += '<div class="mc27-card"><h3>עמידה בחוקים: ' + Math.round(ok / tot * 100) + '%</h3><div class="mc27-bar"><div style="width:' + Math.round(ok / tot * 100) + '%"></div></div><p>' + ok + ' מתוך ' + tot + ' בדיקות, ב-' + H.length + ' ימים.</p></div>';
+    h += '<div class="mc27-card"><h3>לפי שבוע</h3>' + ws.map(function (k) { var x = wk[k], pc = Math.round(x.k / x.n * 100); return '<p>שבוע של ' + k.slice(8) + '.' + k.slice(5, 7) + ': <b>' + pc + '%</b></p><div class="mc27-bar"><div style="width:' + pc + '%"></div></div>'; }).join('') + '</div>';
+    if (tr) h += '<div class="mc27-card"><h3>החוק שנשבר הכי הרבה</h3><p>' + E(tr[0]) + ' (' + tr[1] + ' פעמים)</p>' + (te ? '<p>הרגש שליווה הכי הרבה ימים עם הפרה: <b>' + E(emName(te[0])) + '</b></p>' : '') + '<div class="mc27-note">זה המקום להתחיל ממנו בשבוע הבא: לחדד את החוק הזה, או לבחור מסלול שעובד על הרגש.</div></div>';
+    else h += '<div class="mc27-card"><p>לא נשברו חוקים בימים שנמדדו.</p></div>';
+    return h;
+  }
   function render() {
     var r = root(); if (!r) return;
-    var h = ST.loaded ? (V.v === 'daily' ? vDaily() : V.v === 'owl' ? vOwl() : V.v === 'paths' ? vPaths() : V.v === 'path' ? vPath() : vHome()) : '<div class="mc27-card">טוען...</div>';
+    var h = ST.loaded ? (V.v === 'daily' ? vDaily() : V.v === 'owl' ? vOwl() : V.v === 'paths' ? vPaths() : V.v === 'rules' ? vRules() : V.v === 'prog' ? vProg() : V.v === 'path' ? vPath() : vHome()) : '<div class="mc27-card">טוען...</div>';
     if (ST.err) h = '<div class="mc27-card" style="color:#991b1b">שגיאה בטעינה: ' + E(ST.err) + '</div>' + h;
     r.innerHTML = h;
   }
@@ -187,14 +215,22 @@
   window.mc27 = {
     go: go,
     pickEm: function (el) { sel.em = el.dataset.k; mark(el); },
-    pickFol: function (el) { sel.fol = el.dataset.k; mark(el); },
+    pickKept: function (el) { sel.kept = sel.kept || {}; sel.kept[el.dataset.i] = el.dataset.k === 'כן'; mark(el); },
+    saveRules: function () {
+      var rs = [0, 1, 2].map(function (i) { return ($('mc27-r' + i).value || '').trim(); }).filter(Boolean);
+      if (!rs.length) { alert('כתוב לפחות חוק אחד'); return; }
+      var d = base('rules', { rules: rs, weekStart: wkStart() });
+      dbm().doc(id('rules', wkStart())).set(d).then(function () { ST.rules = d; go('daily'); }).catch(function (e) { alert('שגיאה בשמירה: ' + e.message); });
+    },
+    fillRule: function (k) { for (var i = 0; i < 3; i++) { var el = $('mc27-r' + i); if (el && !el.value.trim()) { el.value = TOOLS[k].rule; return; } } },
     pickOem: function (el) { sel.oem = el.dataset.k; mark(el); },
     pickPlan: function (el) { sel.plan = el.dataset.k; mark(el); },
     saveDaily: function () {
       var t = $('mc27-t').value, a = $('mc27-a').value;
       if (!t || !a) { alert('בחר כלל: אם... אז אני...'); return; }
-      var d = base('daily', { rule: 'אם ' + t + ', אז אני ' + a, emotion: sel.em || '', followed: sel.fol || '', score: 10 });
-      dbm().doc(id('daily')).set(d).then(function () { ST.daily = d; refreshScore(); render(); }).catch(function (e) { alert('שגיאה בשמירה: ' + e.message); });
+      var rl = ST.rules && ST.rules.rules ? ST.rules.rules : [], kept = Object.assign({}, ST.daily && ST.daily.kept || {}, sel.kept), kv = rl.map(function (_, i) { return kept[i]; }).filter(function (x) { return x != null; }), fol = !kv.length ? '' : kv.every(Boolean) ? 'כן' : kv.some(Boolean) ? 'חלקית' : 'לא';
+      var d = base('daily', { rule: 'אם ' + t + ', אז אני ' + a, emotion: sel.em || '', followed: fol, kept: kept, rules: rl, score: 10 });
+      dbm().doc(id('daily')).set(d).then(function () { ST.daily = d; ST.hist = ST.hist.filter(function (x) { return x.date !== d.date; }).concat([d]); refreshScore(); render(); }).catch(function (e) { alert('שגיאה בשמירה: ' + e.message); });
     },
     saveOwl: function () {
       var g = function (k) { return +$('mc27-' + k).value; }, a = { sleep: g('sleep'), calm: g('calm'), energy: g('energy'), press: g('press') };
